@@ -1,76 +1,633 @@
 # Distributed Event Processing & Notification Engine
 
-A small operational event workflow for hospital staff and patients. It is not an EHR or hospital management system.
+A distributed event processing and notification system designed for smart healthcare operations. The system processes hospital-related operational events, routes notifications to the appropriate staff members, monitors workflow deadlines, and provides real-time dashboards for hospital staff and patients.
 
-## Requirements
+> **Project scope:** This project focuses on operational event processing and notification workflows. It is not an Electronic Health Record (EHR) or a complete Hospital Management System.
 
-- Node.js 20 or newer
-- MySQL 8
+---
 
-## Setup
+## 1. Project Overview
 
-1. Create a local MySQL server and user. The user needs permission to create the configured database.
-2. Copy `.env.example` to `.env`. Set the MySQL connection values, a random `JWT_SECRET` of at least 32 characters, and the initial admin `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. `SESSION_SECRET` is accepted as a temporary fallback for existing local setups; set `JWT_SECRET` explicitly for new installations.
-3. Run `npm install`, then `npm run setup`, `npm run seed`, and `npm start`.
-4. Open `http://localhost:3000/staff-login.html` or `http://localhost:3000/patient-login.html`.
+The Distributed Event Processing & Notification Engine provides a centralized platform for managing hospital operational events.
 
-`npm run setup` creates the database named by `DB_NAME` (default `hospital_event_engine`) and applies the schema and idempotent migrations. It does not drop or reset existing tables or records. Back up the database before running setup against an existing installation. New columns and tables are added when missing; legacy audit-name snapshots are backfilled from surviving staff records or labelled `Historical record` when the original name is unavailable. Demo inventory rows are inserted only when absent. Existing events whose staff-workflow state is already `OPEN`, `ACKNOWLEDGED`, `IN_PROGRESS`, or `RESOLVED` are marked as processed during migration; their original processing-completion time is unavailable and is left blank rather than fabricated. Existing `PENDING` events remain pending. Setup also aligns the `blood_inventory` and `blood_inventory_units` table collations with the database default, because comparing blood groups across those two tables fails with `ER_CANT_AGGREGATE_2COLLATIONS` when they were created under different collations; the conversion keeps existing rows, indexes, and constraints.
+When an event occurs, the backend validates and stores it, processes it through a background worker, identifies the relevant staff roles, and generates notifications.
 
-The seed command creates the configured administrator from `ADMIN_*` and local demo accounts for the other staff roles:
+Staff members can manage their assigned workflows through role-specific dashboards, while administrators can monitor event processing, manage users, configure SLA rules, and analyze system performance.
 
-| Portal / role | Login | Password |
-| --- | --- | --- |
-| Admin | The `ADMIN_EMAIL` in `.env` | The `ADMIN_PASSWORD` in `.env` |
-| Doctor | `doctor@hospital.local` | `DoctorPass123!` |
-| Nurse | `nurse@hospital.local` | `NursePass123!` |
-| Emergency | `emergency@hospital.local` | `EmergencyPass123!` |
-| Receptionist | `reception@hospital.local` | `ReceptionPass123!` |
-| Patient | `PAT-1001` | `PatientPass123!` |
+### Key Objectives
 
-Demo credentials are for local development only. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_FROM` to enable email delivery. For Gmail, use a Google App Password, not the normal account password. Staff accounts created by an admin receive a generated temporary password by email. If delivery fails, the account and delivery attempt remain recorded; an administrator can retry delivery, which generates a new temporary password without creating a duplicate account. Plaintext passwords are never stored or included in Admin API responses. Until SMTP credentials are set, password-reset requests show a configuration error rather than pretending an email was sent. Set `DEMO_PATIENT_EMAIL` to enable OTP resets for the seeded patient and to receive the development-only email test at `POST /api/test-email`; other patient accounts need a unique email address.
+- Automate hospital operational event processing.
+- Route events and notifications to relevant staff.
+- Provide role-based access to hospital workflows.
+- Monitor event processing failures and recovery.
+- Track workflow deadlines using configurable SLA rules.
+- Provide real-time dashboard updates.
+- Analyze event processing and notification performance.
 
-Staff and patients can change their password from their signed-in dashboard. Receptionists can register and update patient demographic/contact records; each new account receives a backend-generated `HEM` patient ID with a six-digit sequence starting at `001001`, and an eight-character temporary password is emailed to the registered address. Registration returns once the patient row and its routing event are committed; the credentials email is delivered by an in-process background queue with up to two attempts, and its status is stored on the patient row (`temporary_password_email_status`) and shown in the receptionist patient table. A failed credentials email no longer cancels registration or deletes the patient. The sequence is derived from the existing patient table's auto-increment ID inside the registration transaction, and the unique patient-code constraint protects it; deleted patient IDs are not reused. Existing seeded accounts keep their existing patient IDs. Receptionists can assign active doctors and allocate configured physical beds. Bed assignments reserve inventory and reject occupied beds. Doctors can request blood tests for their assigned patients; nurses advance the sample, processing, and result workflow. Patient care details, test results, appointments, and notifications are limited by server-side role and patient-ownership checks.
+---
 
-Reception, Doctor, Nurse, Emergency Staff, and Patient portals use role-specific, responsive sidebar navigation built on their APIs. Overview pages keep to role-relevant counts; patient records, event queues, tests, assignments, appointments, and notifications remain in dedicated views. Doctors can record consultation notes, observations, diagnoses, and treatment instructions for assigned patients and schedule, reschedule, or cancel follow-up appointments. Prescriptions are not supported. Patients can view their own profile, upcoming appointments, follow-up instructions, and notifications; clinical consultation notes are not exposed to the patient portal. Patient phone-number search is not offered.
+## 2. Technology Stack
 
-Staff and patients authenticate with signed JWT access tokens that expire after 8 hours by default. Set `JWT_ACCESS_TOKEN_LIFETIME` to a duration such as `8h`, `30m`, or `900s` to configure the absolute token lifetime; values over 24 hours are rejected. Activity does not extend a token, so the configured expiration remains a hard limit. The browser stores the active identity and token in each tab's `sessionStorage`; API calls send the token in the `Authorization: Bearer` header. Tabs can therefore remain signed in as different roles at once, while switching identities in one tab affects only that tab. An expired token sends that tab back to its appropriate login page with an explanation. Temporary network/server errors do not clear authentication. Logout clears only the current tab's token. The API checks the account's current active state and role in MySQL for every protected request.
+| Category | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Node.js |
+| Backend Framework | Express.js |
+| Database | MySQL 8 |
+| Authentication | JSON Web Token (JWT) |
+| Real-time Communication | Server-Sent Events (SSE) |
+| Email Service | SMTP / Gmail App Password |
+| Testing | Node.js automated test suite |
+| Package Management | npm |
+| Development Environment | Visual Studio Code |
 
-Operational events and persisted staff/patient notifications update connected dashboards using authenticated Server-Sent Events (SSE). The browser uses an authenticated streaming request (rather than an EventSource URL token), reconnects automatically, and reloads its authorized API data on connection and relevant updates. SSE messages contain update types and event IDs only; each dashboard retrieves its permitted details through its normal protected API. In-process live event delivery is intended for the single application process used by this project.
+---
 
-Admins can deactivate staff to retain their account, or permanently remove a staff account; removal also deletes that staff member's notification records while leaving event history intact. Forgot-password pages send a six-digit code that expires after 10 minutes; codes are one-time use, limited to five attempts, and reset requests are rate-limited.
+## 3. System Architecture
 
-The Admin dashboard uses actual database records for staff, patient, event, notification, resource, and audit summaries. Staff and notification monitors support filtering and pagination. The Analytics page offers Today, Last 7/30/90 Days, and custom IST date ranges; it graphs event volume and types by event creation time, processing outcomes and valid average durations by `processing_completed_at`, notification delivery counts and success rate by notification creation time, and final-outcome event failure rate. Summary cards identify their timing basis so event creation counts are not mixed with processing completion counts. It compares the selection with the immediately preceding equal-length period. Event and notification time series are aggregated in the Admin API rather than sending historical records to the browser. Event success/failure rates use only final `PROCESSED`/`FAILED` outcomes with completion timestamps; pending and processing records are excluded from the failure-rate denominator. Processing-duration averages use only positive recorded `processing_duration_ms` values for final outcomes. Notification trends count each notification row once using its current delivery status; retries do not become extra notifications. All date filters and chart buckets use IST while stored timestamps remain UTC.
+The system follows a client-server architecture with background event processing.
 
-Performance Insights use documented project alert heuristics, not clinical or industry standards: warning/critical event failure rates are 5%/10%; warning/critical average processing durations are 2,000/5,000 ms; warning/critical notification delivery success rates are 98%/95%. A required API, MySQL, or event-worker health check failure is Critical. Healthy requires sufficient final event outcomes, valid durations, notification outcomes, and successful health checks; otherwise the state is Insufficient Data unless a Warning or Critical condition is present. Event-volume increases are reported neutrally. These initial thresholds are fixed defaults in the analytics response and frontend; change them in the `performanceThresholds` object in `backend/routes/admin.js` to tune project-level heuristics. Resource monitoring reads current inventory and status records; unavailable historical resource trends are called out rather than estimated. Doctor availability, ambulance status, and blood units come from their respective resource tables. Bed allocation uses individually configured records in the `beds` table; legacy aggregate `resources` rows are not treated as specific bed identifiers. Resource categories or status records with no rows are reported as unconfigured.
+### Main Components
 
-The Admin dashboard's **Event Failure & Recovery** section is paginated newest-first and can be filtered by IST date range, event type, priority, processing status, and event or patient ID. It shows attempt counts and the last attempt time, and its detail panel shows the event source and summary, processing-attempt history, failure reason, retry history, and minimal related-notification metadata. Processing status and attempt history are tracked separately from the existing staff event workflow status. An event can be requeued only when its processing failed and its workflow is still `PENDING`; event processing and notification creation are transactional, while the worker claims queue items with row locking and prioritizes `CRITICAL`, `URGENT`, `HIGH`, `NORMAL`, then `LOW` events (oldest first within each priority). Retries retain the original event and all attempt history and write an Admin audit record.
+1. **Frontend Layer**
+   - Admin Dashboard
+   - Receptionist Dashboard
+   - Doctor Dashboard
+   - Nurse Dashboard
+   - Emergency Staff Dashboard
+   - Patient Portal
 
-Admin staff accounts are newest-first and paginated. The table supports viewing account details, changing another staff member's role, activation/deactivation, and other existing account actions. Creating an account stores a password hash and emails a backend-generated temporary password; the dashboard never displays the password. Role changes are audited and sent through the existing email service. Admin APIs enforce the current active account and `ADMIN` role on the server.
+2. **Backend Layer**
+   - Authentication and Authorization
+   - REST API Routes
+   - Event Processing Services
+   - Notification Services
+   - Workflow Management
+   - SLA Monitoring
+   - Analytics and Reporting
 
-Processing and account timestamps are generated by MySQL in UTC and formatted in IST by the dashboards. The Admin audit view combines append-only Admin actions with event-processing attempt history. Notification email attempt counts and status are retained on the original notification record, with each outcome also added to the audit history; SMTP failure details are not persisted by the current notification schema. System health reports a live database query, worker state, queue counts, and whether SMTP credentials are configured; configured credentials do not imply a verified SMTP connection.
+3. **Database Layer**
+   - MySQL database
+   - Event records
+   - User and patient records
+   - Notification records
+   - Resource inventory
+   - Workflow history
+   - Audit records
 
-The schema includes ambulance, doctor availability, blood inventory, physical beds and care-workflow tables. Setup creates missing tables and columns (including the patient credentials-email status columns) idempotently and preserves existing records; back up an existing database, then run `npm run setup` before starting the updated server.
+4. **Background Processing Layer**
+   - Event Worker
+   - Notification Processing
+   - SLA Monitoring
+   - Appointment Reminder Monitoring
+   - Email Delivery Queue
 
-Admins can configure supported event types and workflow stages under **Event SLA & Alert Rules**. Each rule defines its expected completion action, deadline, responsible role, first overdue alert delay, reminder interval and cap, escalation role, and enabled state. Initial rule times are configurable demonstration defaults only; they are not clinically approved limits. The backend worker checks deadlines independently of dashboard connections. It records overdue alerts and reminder/escalation history persistently, resumes schedules after a restart, and stops reminders when the configured action is complete or the rule is disabled. SLA overdue state does not change event processing status or use the processing retry mechanism. Workflow creation time comes from the event, worker processing start time from `event_processing_attempts`, and workflow action timestamps are stored separately. Blood-test stage events are linked to their current test stage so a later test milestone cannot make an earlier registration or request overdue. Older blood-test stage events that cannot be linked unambiguously are shown as not tracked rather than being assigned a guessed completion time.
+### Event Processing Flow
 
-Admin Analytics reports the current overdue count and, when completed SLA records are available in the selected event-creation range, the average late delay and on-time completion rate. Event Monitoring displays each event's SLA state, deadline, and responsible role. Workflow deadline timers, event-processing attempts, and notification email delivery/retry state remain separate.
+```text
+Hospital Operational Event
+          |
+          v
+     Backend API
+          |
+          v
+   Event Validation
+          |
+          v
+     MySQL Database
+          |
+          v
+    Background Worker
+          |
+          v
+  Identify Relevant Roles
+          |
+          v
+ Notification Generation
+          |
+          v
+  Staff Role Dashboards
+          |
+          v
+  Event Acknowledgement
+          |
+          v
+  Workflow Completion
+```
 
-SLA rules evaluate persisted event status transitions and explicitly linked blood-test stages. The current data model does not record whether an admission is required and awaiting a bed, so it cannot safely enforce a domain-level bed-assignment deadline; no such deadline is claimed or configured by default. Adding one requires an explicit, auditable admission-needed workflow state rather than inferring it from patient registration.
+---
 
-### Patient-care and appointment workflows
+## 4. Main Features
 
-- **Reception:** register patients and edit demographic/contact details. Registration timestamps are generated by MySQL. Existing historical records are not assigned guessed physical beds; an Admin must configure actual bed identifiers before they can be assigned.
-- **Nursing:** record admission/assignment, bed vacating, discharge, cleaning, handover, and clearance. A bed remains unavailable in `DISCHARGE_PENDING` or `CLEANING_REQUIRED` until a nurse records the required clearance. Assignment and status history retain staff attribution where available.
-- **Doctors:** assigned-patient records, consultation notes, observations, diagnosis, treatment instructions, and follow-up appointments are stored with author/timestamp information. Appointment booking is limited to the patient's assigned doctor.
-- **Patients:** the patient API scopes profile, upcoming appointment, and notification data to the authenticated patient's own account.
-- **Appointment reminders:** the backend reminder monitor schedules one reminder for 24 hours before an appointment in IST (stored in UTC). If scheduled with less than 24 hours' notice, the fallback is to make it due immediately. The monitor always saves an in-app notification; it also attempts email only when SMTP is configured and the patient has an email address. Rescheduling replaces the pending schedule; cancellation prevents pending delivery. A reminder already marked `SENDING` during a restart is not automatically sent again because external email delivery may have succeeded before the process stopped; the in-app notification remains, and the uncertain email outcome is recorded for staff.
+### 4.1 Role-Based Authentication
 
-The available integrations do not include SMS/WhatsApp, and the configured default hospital name is a display label rather than a verified hospital contact directory. These workflows do not prescribe clinical deadlines or generate diagnoses.
+The system provides separate portals for different user roles.
 
-## Workflow
+| Role | Responsibilities |
+|---|---|
+| Admin | Manage staff, resources, events, analytics and SLA rules |
+| Receptionist | Register patients, update records and manage appointments |
+| Doctor | Manage assigned patients, consultations and appointments |
+| Nurse | Manage patient assignments, bed workflows and blood-test stages |
+| Emergency Staff | Manage emergency-related operational events |
+| Patient | View personal profile, appointments and notifications |
 
-Staff submit validated operational events. A background worker determines the affected roles and assigned doctor, creates persistent in-app notifications, and moves the event into the open queue. Staff process events from their role-specific dashboard; admins can review activity, manage staff access, configure SLA rules, and update resource counts and physical bed inventory. Patient registration, doctor and bed assignments, emergency intake, bed-vacating/clearance, consultations, follow-up appointments, reminders, and blood-test transitions are recorded in event history and routed to relevant dashboards. Patients sign in separately and can see only their own portal-approved profile, appointments, notifications, and event history.
+Authentication uses signed JWT access tokens with configurable expiration.
 
-## Verification
+The backend verifies the user's active account status and role for every protected request.
 
-Run `npm test` for the automated suite. For a local installation, configure `.env`, back up an existing database, then run `npm run setup`, `npm run seed`, and `npm start`. SMTP delivery and MySQL migration behavior must be verified against the operator's own configured services; automated tests mock the database and email service.
+### 4.2 Distributed Event Processing
+
+- Validates incoming operational events.
+- Stores events in MySQL.
+- Processes pending events using a background worker.
+- Routes notifications according to relevant roles and assignments.
+- Maintains event processing attempts and history.
+- Supports failed-event recovery and reprocessing.
+- Prioritizes events based on configured priority levels.
+
+Event priority:
+
+1. CRITICAL
+2. URGENT
+3. HIGH
+4. NORMAL
+5. LOW
+
+### 4.3 Notification Management
+
+- Persistent in-app notifications.
+- Role-based notification routing.
+- Email notification delivery through SMTP.
+- Email delivery attempt tracking.
+- Retry support for failed delivery.
+- Notification history and status monitoring.
+
+### 4.4 Real-Time Dashboard Updates
+
+The application uses Server-Sent Events (SSE) to update connected dashboards.
+
+Features include:
+
+- Authenticated event streaming.
+- Automatic reconnection.
+- Live dashboard refresh.
+- Event and notification update alerts.
+- Authorized API retrieval of event details.
+
+### 4.5 Hospital Resource Management
+
+The system supports operational resource tracking, including:
+
+- Doctor availability.
+- Ambulance status.
+- Blood inventory.
+- Blood inventory transactions.
+- Physical bed inventory.
+- Ward and room hierarchy.
+- Bed allocation and availability.
+
+### 4.6 Patient-Care Workflows
+
+**Receptionist**
+- Register patients.
+- Update demographic and contact details.
+- Assign active doctors.
+- Allocate configured physical beds.
+
+**Doctor**
+- View assigned patients.
+- Record consultation notes.
+- Record observations and diagnoses.
+- Add treatment instructions.
+- Schedule, reschedule and cancel follow-up appointments.
+
+**Nurse**
+- Manage patient admission and assignments.
+- Record bed vacating and discharge.
+- Manage cleaning and clearance.
+- Record handover.
+- Advance blood-test workflows.
+
+**Patient**
+- View personal profile.
+- View upcoming appointments.
+- View follow-up instructions.
+- Receive notifications.
+
+Clinical consultation notes are not exposed through the patient portal.
+
+### 4.7 Blood-Test Workflow
+
+The system supports the following blood-test stages:
+
+```text
+Test Requested
+      |
+      v
+Sample Collected
+      |
+      v
+Sample Received
+      |
+      v
+Processing
+      |
+      v
+Result Generated
+      |
+      v
+Result Reviewed
+```
+
+Workflow transitions are recorded and associated with the relevant patient and staff activities.
+
+### 4.8 Appointment Management
+
+- Doctor-specific appointment booking.
+- Appointment scheduling.
+- Rescheduling and cancellation.
+- Automated appointment reminders.
+- In-app reminder notifications.
+- Optional email reminders.
+
+The reminder monitor schedules a reminder 24 hours before an appointment. Appointments scheduled with less than 24 hours' notice are handled by making the reminder immediately due.
+
+### 4.9 Event SLA Monitoring
+
+Administrators can configure supported event types and workflow stages under **Event SLA & Alert Rules**.
+
+Each rule supports:
+
+- Expected completion action.
+- Workflow deadline.
+- Responsible staff role.
+- First overdue alert delay.
+- Reminder interval.
+- Reminder limit.
+- Escalation role.
+- Enable/disable configuration.
+
+The background worker independently checks deadlines and records overdue alerts, reminders and escalation history.
+
+SLA monitoring is separate from event-processing retries.
+
+> Initial SLA timings are configurable demonstration defaults, not clinically approved deadlines or industry standards.
+
+### 4.10 Event Failure and Recovery
+
+The Admin dashboard includes an Event Failure & Recovery section.
+
+Features:
+
+- Failed event monitoring.
+- Processing attempt history.
+- Failure reason tracking.
+- Retry history.
+- Event requeue functionality.
+- Admin audit records.
+- Filtering and pagination.
+
+An event can be requeued only when its processing has failed and its workflow remains in the PENDING state.
+
+### 4.11 Analytics and Performance Monitoring
+
+The Admin dashboard provides analytics for:
+
+- Event volume.
+- Event types.
+- Processing outcomes.
+- Average processing duration.
+- Notification delivery counts.
+- Notification success rate.
+- Event failure rate.
+- Resource availability.
+- System health.
+
+Analytics support Today, Last 7 Days, Last 30 Days, Last 90 Days and custom IST date ranges.
+
+The system compares selected periods with the immediately preceding equal-length period.
+
+Performance monitoring uses configurable project-level thresholds.
+
+| Metric | Warning | Critical |
+|---|---:|---:|
+| Event Failure Rate | 5% | 10% |
+| Average Processing Duration | 2,000 ms | 5,000 ms |
+| Notification Delivery Success | 98% | 95% |
+
+These are project-defined monitoring heuristics, not external clinical or industry benchmarks.
+
+---
+
+## 5. Database Design
+
+The application uses MySQL 8 to store operational and workflow information.
+
+The database includes tables and records for:
+
+- Staff and authentication.
+- Patients and patient credentials.
+- Operational events.
+- Event processing attempts.
+- Notifications.
+- Admin audit logs.
+- Appointments and reminders.
+- Doctors and availability.
+- Nurses and assignments.
+- Ambulances.
+- Blood inventory and transactions.
+- Wards, rooms and beds.
+- Patient admissions and bed assignments.
+- Blood tests and workflow stages.
+- SLA rules and alert history.
+
+The database setup process uses idempotent schema creation and migrations to preserve existing records.
+
+---
+
+## 6. Project Directory Structure
+
+```text
+hospital-event-engine/
+│
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   └── role.js
+│   │
+│   ├── migrations/
+│   ├── routes/
+│   ├── services/
+│   ├── workers/
+│   ├── seed.js
+│   ├── setup.js
+│   └── server.js
+│
+├── database/
+│   └── schema.sql
+│
+├── frontend/
+│   ├── css/
+│   ├── js/
+│   ├── assets/
+│   ├── admin.html
+│   ├── doctor.html
+│   ├── nurse.html
+│   ├── receptionist.html
+│   ├── emergency.html
+│   ├── patient.html
+│   ├── staff-login.html
+│   └── patient-login.html
+│
+├── scripts/
+│   ├── perf-bench.js
+│   ├── perf-explain.js
+│   ├── perf-inspect.js
+│   └── qa-e2e.js
+│
+├── test/
+│   └── Automated test files
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+---
+
+## 7. Installation and Setup
+
+### Prerequisites
+
+Install the following:
+
+- Node.js 20 or newer.
+- MySQL 8.
+- npm.
+- Visual Studio Code (recommended).
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Abhinandan-Belagavi/hospital-event-engine.git
+```
+
+### Step 2: Open the Project
+
+```bash
+cd hospital-event-engine
+```
+
+### Step 3: Install Dependencies
+
+```bash
+npm install
+```
+
+### Step 4: Configure Environment Variables
+
+Copy the example environment file.
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and configure your local database, JWT secret and administrator credentials.
+
+Important environment variables:
+
+```env
+PORT=3000
+NODE_ENV=development
+
+JWT_SECRET=your-random-secret-of-at-least-32-characters
+JWT_ACCESS_TOKEN_LIFETIME=8h
+
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your-database-password
+DB_NAME=hospital_event_engine
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-email
+SMTP_PASSWORD=your-gmail-app-password
+EMAIL_FROM=your-email
+
+ADMIN_NAME=System Administrator
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your-strong-admin-password
+```
+
+Configure all remaining required settings using `.env.example`.
+
+**Security:** Never upload your actual `.env` file, passwords, JWT secrets, SMTP credentials or patient database backups to GitHub. For Gmail, use a Google App Password rather than your normal account password.
+
+### Step 5: Initialize the Database
+
+```bash
+npm run setup
+```
+
+This creates the configured database, applies the schema and runs idempotent migrations.
+
+Back up an existing database before running setup against it. The setup process is designed to preserve existing records.
+
+### Step 6: Seed Initial Accounts
+
+```bash
+npm run seed
+```
+
+This creates the configured administrator and local development demo accounts.
+
+### Step 7: Start the Application
+
+```bash
+npm start
+```
+
+The application runs at:
+
+```text
+http://localhost:3000
+```
+
+### Step 8: Open the Application
+
+Staff Login:
+
+```text
+http://localhost:3000/staff-login.html
+```
+
+Patient Login:
+
+```text
+http://localhost:3000/patient-login.html
+```
+
+---
+
+## 8. Demo Login Credentials
+
+The following accounts are intended for local development and testing only.
+
+| Role | Login | Password |
+|---|---|---|
+| Admin | Configured ADMIN_EMAIL | Configured ADMIN_PASSWORD |
+| Doctor | doctor@hospital.local | DoctorPass123! |
+| Nurse | nurse@hospital.local | NursePass123! |
+| Emergency Staff | emergency@hospital.local | EmergencyPass123! |
+| Receptionist | reception@hospital.local | ReceptionPass123! |
+| Patient | PAT-1001 | PatientPass123! |
+
+**Important:** Change demo passwords and use secure credentials before deploying outside a local development environment. Never reuse demo credentials in production.
+
+---
+
+## 9. Security Features
+
+The application implements several security mechanisms:
+
+- JWT-based authentication.
+- Role-based authorization.
+- Server-side account activity verification.
+- Patient ownership checks.
+- Password hashing.
+- Time-limited password reset OTPs.
+- Rate-limited password reset requests.
+- One-time OTP verification.
+- Protected API endpoints.
+- Session storage for browser authentication tokens.
+- No plaintext password storage.
+- Restricted access to patient and clinical information.
+
+The system uses server-side authorization checks rather than relying only on frontend role restrictions.
+
+---
+
+## 10. Testing and Verification
+
+The project includes automated tests for important backend services and workflows.
+
+Run the automated test suite:
+
+```bash
+npm test
+```
+
+Tests cover areas such as:
+
+- Authentication middleware.
+- Admin routes.
+- Staff account management.
+- Event processing.
+- Event services.
+- Event SLA services.
+- Notification delivery.
+- Blood inventory workflows.
+- Bed assignment workflows.
+- Appointment services.
+- Password management.
+- Frontend authentication.
+
+Database migrations and actual SMTP delivery must also be verified against the locally configured services. Automated tests mock database and email services.
+
+---
+
+## 11. Important Implementation Notes
+
+- Real-time event delivery is designed for the single application process used by this project.
+- SMS and WhatsApp integrations are not included.
+- The application does not generate medical diagnoses.
+- Clinical deadlines are not prescribed by the system.
+- Physical bed allocation requires configured bed identifiers.
+- Historical resource trends are not estimated when historical data is unavailable.
+- Configured SMTP credentials do not automatically confirm a successful SMTP connection.
+- Appointment reminders and email delivery have separate persistence and recovery considerations.
+
+---
+
+## 12. Future Enhancements
+
+Potential future improvements include:
+
+- External message delivery integrations.
+- Multi-instance event processing with distributed coordination.
+- Advanced notification delivery monitoring.
+- Additional operational analytics.
+- Improved deployment and infrastructure automation.
+- Enhanced system observability.
+- More comprehensive integration testing.
+
+These are potential extensions and are not claimed as currently implemented features.
+
+---
+
+## 13. Repository
+
+**GitHub:**  
+https://github.com/Abhinandan-Belagavi/hospital-event-engine
+
+---
+
+## 14. Project Summary
+
+The Distributed Event Processing & Notification Engine demonstrates how hospital operational events can be validated, processed, stored, monitored and routed to appropriate staff members.
+
+By combining Node.js, Express.js, MySQL, background workers, JWT authentication, Server-Sent Events and configurable SLA monitoring, the project provides an integrated platform for event management, notification delivery, operational workflows and system analytics.
+
+**Project Focus:** Data Processing and Analysis System  
+**Application Domain:** Smart Healthcare Management  
+**Core Concept:** Distributed Event Processing and Notification Management
