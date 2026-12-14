@@ -8,3 +8,6 @@ backups/
 # Environment and secret files
 .env.*
 !.env.example
+
+# Performance test output
+scripts/.perf-run/
