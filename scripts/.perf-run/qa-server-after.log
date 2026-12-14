@@ -1,0 +1,129 @@
+SMTP CONNECTION SUCCESSFUL
+Hospital Event Engine listening at http://localhost:3312
+[slow-request] POST /staff/login 200 818ms
+[slow-request] POST /staff/login 200 836ms
+[slow-request] POST /staff/login 200 810ms
+[slow-request] POST /staff/login 200 642ms
+[slow-request] POST /staff/login 200 586ms
+[slow-request] POST /staff/login 200 691ms
+[slow-request] POST /patient/login 200 537ms
+[slow-request] POST /patients 201 806ms
+[slow-request] POST /patients 201 718ms
+EMAIL SENT SUCCESSFULLY
+Message ID: <126554f7-745a-7034-feb1-59b5dc032dcc@gmail.com>
+[slow-request] POST /patients 201 768ms
+EMAIL SENT SUCCESSFULLY
+Message ID: <e4d6f26c-ae96-b43e-9ea8-35bc2dcb800b@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <3e3abba7-195c-8bf6-a814-f5b5872f853b@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <eba837c4-9775-1d24-78b4-1f133cb7a9b4@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <bd3bb5af-77af-74e9-e687-878e4b666852@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <45ea23d3-8366-e639-9f9f-83fdacd4fc60@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <33b8e630-738a-3a10-3312-142cf9bf25f0@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <4a3a237f-6d30-af38-8a6d-107878c2a0ed@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <29b8c98b-2d8e-11ae-468a-e42f3d0064a7@gmail.com>
+[slow-request] POST /staff 201 723ms
+[slow-request] POST /staff 201 774ms
+EMAIL SENT SUCCESSFULLY
+Message ID: <5bf37f29-b364-8b1a-e66b-dc257b7cc591@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <89d33ac4-f824-2649-9899-4d834f1a0d0e@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <26379182-493e-1afb-a5f9-1269383c9817@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <3295c31f-aa4d-cbc4-3a71-4375f7204bfe@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <410d4663-eddd-2160-9889-1cec442723c4@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <24ba9020-c841-fc32-5df5-6939ab8ce481@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <89b2e787-de2c-b0a4-9827-aa733cef8573@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <4b4c42f9-c0de-5a1e-6446-dcfc38597396@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <8415de9d-3944-6be8-0f57-95b791187358@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <87b3c68a-c520-783e-6b90-494425698f8d@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <07f76b36-5d9b-2f6b-5b57-4d2c96d71bb5@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <3f47c3be-6d73-a30e-5056-c81e2b9eda35@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <8c99219f-d396-ef3e-ed6c-3bb55314d05e@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <cc9b6aa2-04e7-bfd3-af01-552b29da3089@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <53123482-c9f1-617f-acb1-7106765a64c9@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <b02e286a-dbb3-a59b-6390-20525e2af385@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <ed3f8357-e0bc-3953-a920-83a031ae932a@gmail.com>
+[slow-request] POST /staff/login 200 774ms
+[slow-request] POST /staff/login 200 617ms
+[slow-request] POST /staff/login 200 718ms
+[slow-request] POST /staff/login 200 645ms
+[slow-request] POST /staff/login 200 655ms
+[slow-request] POST /staff/login 200 783ms
+[slow-request] POST /patient/login 200 621ms
+EMAIL SENT SUCCESSFULLY
+Message ID: <aa7c1617-30e4-74aa-7ace-93f19e2ab93f@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <3317fe67-ce81-ab09-4e47-379b07f1b8c1@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <e54f3fbc-2d70-d38f-3504-e5398d7023ec@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <a357080f-89c6-8031-5ced-f49fcf93081f@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <7d6eb670-bb24-837e-2142-addaef97ac96@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <2c5ad905-600c-29ee-3307-50fd760ddea1@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <96b86175-33d7-dee9-4874-f25e4a9a1de7@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <cfd21807-c407-266d-8dc1-5d91e20e0091@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <ea9aff2b-7d19-ac4c-f920-cfeb5e8c2a73@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <11634352-91c3-47a1-566e-0f2a27aab6f0@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <d7baa5f8-3708-b0ca-0d89-b720e80b6e49@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <14a90b79-15e1-fbbd-4ea1-c6a95ec22cdc@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <75f80387-6eda-7f43-17e5-6edfc8e9b2b7@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <6a894570-9709-c4f5-c559-150b0ff2747c@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <fc22c3ea-1c3b-f45b-7eaa-34115aab29b8@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <1cf327c6-02ad-fee7-ad31-24328650b568@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <fe4e8cc1-cb57-dfa9-6394-9cbcfefe89a8@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <71ab46b1-3714-43a3-f0ed-ec9eb0475b61@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <24234b05-4900-498a-c5df-7c69294fbc0f@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <88f25c44-6d88-f5a1-8e83-1d4b4dfa732d@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <07f525cf-cd4e-9bc8-68df-5fbd3ca92c1e@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <184e4ec3-8330-dee8-fa4f-463803d5b4c9@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <29c956a5-ae4b-790b-5bc7-5f136a24e370@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <82f49b80-ff76-97e0-0917-45f6beea6642@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <86ef1755-c71e-4da4-4dfc-e90eb38939dc@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <fca578df-49d9-d321-84d5-9120efe909ee@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <173a67eb-cfd6-3939-5748-bc4fde7d91b8@gmail.com>
+EMAIL SENT SUCCESSFULLY
+Message ID: <9c407e3b-0c8c-317d-f3f6-e15fa4cb4a2b@gmail.com>

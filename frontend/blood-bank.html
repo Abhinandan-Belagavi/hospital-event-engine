@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood Bank Dashboard · Hospital Event Engine</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-portal="BLOOD_BANK_STAFF">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">HOSPITAL <span>EVENT ENGINE</span></div>
+      <div class="header-user">
+        <span data-user-name></span>
+        <span class="badge" data-user-role></span>
+        <button class="button-secondary button-small" data-logout>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-heading">
+      <div>
+        <h1>Blood Bank Dashboard</h1>
+        <p class="subtle">Manage blood transfusion orders, sample receipts, laboratory testing, published results, and blood inventory.</p>
+      </div>
+    </div>
+    <p id="page-message" class="message" aria-live="polite"></p>
+
+    <div class="grid">
+      <!-- 1. Operations Overview -->
+      <section class="card role-overview" id="blood-bank-overview">
+        <h2>Blood Bank Operations at a Glance</h2>
+        <div class="stat-grid">
+          <div class="stat"><span class="stat-label">Incoming requests</span><strong class="stat-value" data-stat="incoming-requests">—</strong></div>
+          <div class="stat"><span class="stat-label">Samples awaiting receipt</span><strong class="stat-value" data-stat="pending-receipts">—</strong></div>
+          <div class="stat"><span class="stat-label">Awaiting testing</span><strong class="stat-value" data-stat="awaiting-testing">—</strong></div>
+          <div class="stat"><span class="stat-label">Tests in progress</span><strong class="stat-value" data-stat="testing-in-progress">—</strong></div>
+          <div class="stat"><span class="stat-label">Results ready</span><strong class="stat-value" data-stat="results-ready" style="color: var(--teal-dark);">—</strong></div>
+          <div class="stat"><span class="stat-label">Completed today</span><strong class="stat-value" data-stat="completed-today">—</strong></div>
+        </div>
+        <div class="stat-grid" style="margin-top: -5px;">
+          <div class="stat"><span class="stat-label">Available blood units</span><strong class="stat-value" data-stat="available-units">—</strong></div>
+          <div class="stat"><span class="stat-label">Samples received</span><strong class="stat-value" data-stat="samples-received">—</strong></div>
+          <div class="stat"><span class="stat-label">Low-stock blood products</span><strong class="stat-value" data-stat="low-stock-count" style="color: var(--gold);">—</strong></div>
+          <div class="stat"><span class="stat-label">Units expiring soon (48h)</span><strong class="stat-value" data-stat="expiring-soon" style="color: var(--danger);">—</strong></div>
+          <div class="stat"><span class="stat-label">Expired units</span><strong class="stat-value" data-stat="expired-units" style="color: var(--danger);">—</strong></div>
+          <div class="stat"><span class="stat-label">Reserved units</span><strong class="stat-value" data-stat="reserved-units">—</strong></div>
+        </div>
+
+        <h3 class="section-subtitle">Available units by blood group</h3>
+        <div id="blood-group-breakdown" class="blood-group-grid">
+          <div class="empty">Loading blood group availability…</div>
+        </div>
+
+        <h3 class="section-subtitle">Recent blood bank activity</h3>
+        <ul id="recent-activity-list" class="activity-list">
+          <li class="empty">Loading recent activity…</li>
+        </ul>
+        <p class="subtle">All actions follow strict hospital RBAC and timestamp tracking in India Standard Time (IST).</p>
+      </section>
+
+      <!-- 2. Incoming Requests & Sample Receipts -->
+      <section class="card" id="blood-bank-requests">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h2>Incoming Blood Requests &amp; Sample Receipts</h2>
+          <div style="display: flex; gap: 8px;">
+            <select id="filter-request-status" style="width: auto; min-height: 36px; font-size: 0.85rem;">
+              <option value="">All statuses</option>
+              <option value="AWAITING_COLLECTION">Awaiting Collection</option>
+              <option value="COLLECTION_IN_PROGRESS">Collection In Progress</option>
+              <option value="SAMPLE_COLLECTED">Sample Collected</option>
+              <option value="IN_TRANSIT">In Transit to Blood Bank</option>
+              <option value="RECEIVED_BY_BLOOD_BANK">Received by Blood Bank</option>
+              <option value="TESTING_IN_PROGRESS">Testing In Progress</option>
+              <option value="RESULT_READY">Result Ready</option>
+              <option value="REVIEWED_BY_DOCTOR">Reviewed by Doctor</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="REJECTED">Rejected / Recollection Required</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Patient</th>
+                <th>Blood Product</th>
+                <th>Quantity</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Sample Barcode</th>
+                <th>Collected / Dispatched (IST)</th>
+                <th>Requested At (IST)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="blood-bank-requests-body">
+              <tr><td colspan="10" class="empty">Loading blood requests…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Laboratory Testing Queue -->
+      <section class="card" id="blood-bank-testing">
+        <h2>Laboratory Blood Testing Queue</h2>
+        <p class="subtle">Physical sample must be confirmed and accepted prior to initiating tests. Test parameters and compatibility must be entered from verified laboratory findings.</p>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Patient</th>
+                <th>Sample Barcode</th>
+                <th>Product Needed</th>
+                <th>Urgency</th>
+                <th>Testing Status</th>
+                <th>Received At (IST)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="blood-bank-testing-body">
+              <tr><td colspan="8" class="empty">Loading testing queue…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Completed Tests & Published Results -->
+      <section class="card" id="blood-bank-results">
+        <h2>Published Blood Results &amp; Compatibility Audit</h2>
+        <p class="subtle">Published results are made immediately available to the requesting physician and trigger clinical notifications.</p>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Patient</th>
+                <th>Verified Blood Group</th>
+                <th>Rh Factor</th>
+                <th>Crossmatch Result</th>
+                <th>Antibody Screen</th>
+                <th>Published At (IST)</th>
+                <th>Doctor Review</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="blood-bank-results-body">
+              <tr><td colspan="9" class="empty">Loading published results…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Blood Inventory & Storage Management -->
+      <section class="card" id="blood-bank-inventory">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+          <h2>Blood Inventory &amp; Storage Management</h2>
+          <button type="button" class="button" id="btn-add-unit">+ Add Blood Unit</button>
+        </div>
+        <p class="subtle">Diagnostic blood samples are tracked separately from stored therapeutic blood units. Only units satisfying release conditions are marked available.</p>
+
+        <!-- Inventory Filters -->
+        <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 140px;">
+            <label for="inv-filter-group" style="font-size: 0.8rem;">Blood Group</label>
+            <select id="inv-filter-group">
+              <option value="">All Groups</option>
+              <option value="A_POSITIVE">A+</option><option value="A_NEGATIVE">A-</option>
+              <option value="B_POSITIVE">B+</option><option value="B_NEGATIVE">B-</option>
+              <option value="AB_POSITIVE">AB+</option><option value="AB_NEGATIVE">AB-</option>
+              <option value="O_POSITIVE">O+</option><option value="O_NEGATIVE">O-</option>
+            </select>
+          </div>
+          <div style="flex: 1; min-width: 160px;">
+            <label for="inv-filter-component" style="font-size: 0.8rem;">Component</label>
+            <select id="inv-filter-component">
+              <option value="">All Components</option>
+              <option value="WHOLE_BLOOD">Whole Blood</option>
+              <option value="PACKED_RED_BLOOD_CELLS">Packed Red Blood Cells</option>
+              <option value="FRESH_FROZEN_PLASMA">Fresh Frozen Plasma</option>
+              <option value="PLATELETS">Platelets</option>
+            </select>
+          </div>
+          <div style="flex: 1; min-width: 140px;">
+            <label for="inv-filter-status" style="font-size: 0.8rem;">Status</label>
+            <select id="inv-filter-status">
+              <option value="">All Statuses</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="RESERVED">Reserved</option>
+              <option value="ISSUED">Issued</option>
+              <option value="QUARANTINED">Quarantined</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="DISCARDED">Discarded</option>
+            </select>
+          </div>
+          <div style="flex: 1; min-width: 140px;">
+            <label for="inv-filter-search" style="font-size: 0.8rem;">Search Unit Code</label>
+            <input type="search" id="inv-filter-search" placeholder="Unit ID...">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr>
+                <th>Unit Code</th>
+                <th>Group</th>
+                <th>Component</th>
+                <th>Quantity</th>
+                <th>Storage Location</th>
+                <th>Status</th>
+                <th>Testing</th>
+                <th>Expiry (IST)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="blood-bank-inventory-body">
+              <tr><td colspan="9" class="empty">Loading blood inventory units…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Low Stock & Expiry Alerts -->
+      <section class="card" id="blood-inventory-alerts">
+        <h2>Blood Stock &amp; Expiry Alerts</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+          <div style="border: 1px solid var(--line); border-radius: 8px; padding: 14px;">
+            <h3 style="color: var(--gold); margin-bottom: 8px;">⚠️ Low-Stock Alerts (&lt; 3 units per blood product)</h3>
+            <div id="alerts-low-stock-list"><div class="empty">Checking stock thresholds…</div></div>
+          </div>
+          <div style="border: 1px solid var(--line); border-radius: 8px; padding: 14px;">
+            <h3 style="color: var(--danger); margin-bottom: 8px;">⏱ Approaching Expiry &amp; Expired Units</h3>
+            <div id="alerts-expiry-list"><div class="empty">Checking expiry dates…</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Blood Events Queue -->
+      <section class="card">
+        <h2>My Blood Event Queue</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Event</th><th>Type</th><th>Summary</th><th>Priority</th><th>Status</th><th>Time (IST)</th></tr>
+            </thead>
+            <tbody id="events-body">
+              <tr><td colspan="6" class="empty">Loading events…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Notifications -->
+      <section class="card">
+        <h2>Notifications</h2>
+        <div id="notifications" class="notification-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal: Confirm Sample Receipt -->
+  <dialog id="dialog-receipt" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 id="dialog-receipt-title" style="margin: 0;">Sample Receipt Inspection</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-receipt').close()">✕</button>
+    </div>
+    <form id="form-receipt" class="form-grid">
+      <input type="hidden" id="receipt-request-id" name="requestId">
+      <div class="field field-wide">
+        <label>Patient &amp; Request</label>
+        <div id="receipt-request-info" class="workflow-detail-card"></div>
+      </div>
+      <div class="field field-wide">
+        <label for="receipt-action">Inspection Decision</label>
+        <select id="receipt-action" name="action" required>
+          <option value="ACCEPT">Accept Sample for Testing</option>
+          <option value="REJECT">Reject Sample / Recollection Required</option>
+        </select>
+      </div>
+      <div class="field field-wide" id="field-rejection-reason" style="display: none;">
+        <label for="receipt-rejection-reason" style="color: var(--danger);">Rejection Reason (Required if rejected)</label>
+        <input type="text" id="receipt-rejection-reason" name="rejectionReason" placeholder="e.g. Hemolyzed, clotted sample, incorrect volume, unlabelled tube...">
+      </div>
+      <div class="field field-wide">
+        <label for="receipt-notes">Laboratory Receipt Notes</label>
+        <textarea id="receipt-notes" name="notes" placeholder="Condition upon arrival, storage temperature, tube intactness..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="btn-submit-receipt">Confirm Receipt</button>
+        <p id="receipt-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Testing & Results Publication -->
+  <dialog id="dialog-testing" class="workflow-dialog" style="max-width: 780px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 id="dialog-testing-title" style="margin: 0;">Blood Testing &amp; Compatibility Analysis</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-testing').close()">✕</button>
+    </div>
+    <form id="form-testing" class="form-grid">
+      <input type="hidden" id="testing-request-id" name="requestId">
+      <div class="field field-wide">
+        <div id="testing-request-info" class="workflow-detail-card"></div>
+      </div>
+      <div class="field">
+        <label for="test-blood-group">Verified Blood Group (Forward &amp; Reverse)</label>
+        <select id="test-blood-group" name="bloodGroup" required>
+          <option value="">Select verified group...</option>
+          <option value="A_POSITIVE">A+</option><option value="A_NEGATIVE">A-</option>
+          <option value="B_POSITIVE">B+</option><option value="B_NEGATIVE">B-</option>
+          <option value="AB_POSITIVE">AB+</option><option value="AB_NEGATIVE">AB-</option>
+          <option value="O_POSITIVE">O+</option><option value="O_NEGATIVE">O-</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="test-rh-factor">Rh Factor (D Antigen)</label>
+        <select id="test-rh-factor" name="rhFactor" required>
+          <option value="POSITIVE">Positive (+)</option>
+          <option value="NEGATIVE">Negative (-)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="test-compatibility">Compatibility Status</label>
+        <select id="test-compatibility" name="compatibilityStatus" required>
+          <option value="COMPATIBLE">Compatible</option>
+          <option value="INCOMPATIBLE">Incompatible</option>
+          <option value="NOT_APPLICABLE">Not Applicable (Diagnostic Only)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="test-antibody-screen">Antibody Screen</label>
+        <select id="test-antibody-screen" name="antibodyScreen">
+          <option value="NEGATIVE">Negative (No unexpected antibodies)</option>
+          <option value="POSITIVE">Positive (Antibodies detected)</option>
+        </select>
+      </div>
+      <div class="field field-wide">
+        <label for="test-observations">Authorized Laboratory Observations</label>
+        <textarea id="test-observations" name="observations" placeholder="Enter verified laboratory findings, agglutination strength, antibody panel results..."></textarea>
+      </div>
+      <div class="form-actions" style="display: flex; gap: 12px; align-items: center;">
+        <button type="button" class="button-secondary" id="btn-save-draft">Save Draft</button>
+        <button type="button" class="button" id="btn-publish-result" style="background: var(--navy);">Validate &amp; Publish Result</button>
+        <p id="testing-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Add Inventory Unit -->
+  <dialog id="dialog-add-inventory" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">Add Blood Inventory Unit</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-add-inventory').close()">✕</button>
+    </div>
+    <form id="form-add-inventory" class="form-grid">
+      <div class="field">
+        <label for="unit-code">Unit Code / DIN (Unique Barcode)</label>
+        <input type="text" id="unit-code" name="unitCode" required placeholder="e.g. BU-20261026-001">
+      </div>
+      <div class="field">
+        <label for="unit-blood-group">Blood Group</label>
+        <select id="unit-blood-group" name="bloodGroup" required>
+          <option value="A_POSITIVE">A+</option><option value="A_NEGATIVE">A-</option>
+          <option value="B_POSITIVE">B+</option><option value="B_NEGATIVE">B-</option>
+          <option value="AB_POSITIVE">AB+</option><option value="AB_NEGATIVE">AB-</option>
+          <option value="O_POSITIVE">O+</option><option value="O_NEGATIVE">O-</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="unit-component">Component Type</label>
+        <select id="unit-component" name="componentType" required>
+          <option value="WHOLE_BLOOD">Whole Blood</option>
+          <option value="PACKED_RED_BLOOD_CELLS">Packed Red Blood Cells</option>
+          <option value="FRESH_FROZEN_PLASMA">Fresh Frozen Plasma</option>
+          <option value="PLATELETS">Platelets</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="unit-quantity">Quantity (Units)</label>
+        <input type="number" id="unit-quantity" name="quantity" value="1" min="1" max="100" style="width: 100px;" required>
+      </div>
+      <div class="field">
+        <label for="unit-collection-date">Collection / Donation Date (IST)</label>
+        <input type="date" id="unit-collection-date" name="collectionDate" required>
+      </div>
+      <div class="field">
+        <label for="unit-expiry-date">Expiry Date and Time (IST)</label>
+        <input type="datetime-local" id="unit-expiry-date" name="expiryDate" required>
+      </div>
+      <div class="field field-wide">
+        <label for="unit-storage">Storage Location / Refrigerator ID</label>
+        <input type="text" id="unit-storage" name="storageLocation" required placeholder="e.g. Main Refrigerator 1, Shelf B">
+      </div>
+      <div class="form-actions">
+        <button type="submit">Add to Inventory</button>
+        <p id="add-inventory-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Relocate / Update Storage -->
+  <dialog id="dialog-storage" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">Update Storage Location</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-storage').close()">✕</button>
+    </div>
+    <form id="form-storage" class="form-grid">
+      <input type="hidden" id="storage-unit-id" name="unitId">
+      <div class="field field-wide">
+        <label for="storage-new-location">New Storage Location / Refrigerator</label>
+        <input type="text" id="storage-new-location" name="storageLocation" required>
+      </div>
+      <div class="form-actions">
+        <button type="submit">Update Location</button>
+        <p id="storage-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Reserve Unit -->
+  <dialog id="dialog-reserve" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">Reserve Blood Unit</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-reserve').close()">✕</button>
+    </div>
+    <form id="form-reserve" class="form-grid">
+      <input type="hidden" id="reserve-unit-id" name="unitId">
+      <div class="field field-wide">
+        <label for="reserve-request-id">Blood Request ID (Required)</label>
+        <input type="number" id="reserve-request-id" name="requestId" min="1" required placeholder="e.g. 1">
+      </div>
+      <div class="form-actions">
+        <button type="submit">Reserve Unit</button>
+        <p id="reserve-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Issue Unit -->
+  <dialog id="dialog-issue" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">Issue Blood Unit for Transfusion</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-issue').close()">✕</button>
+    </div>
+    <form id="form-issue" class="form-grid">
+      <input type="hidden" id="issue-unit-id" name="unitId">
+      <div class="field">
+        <label for="issue-patient-id">Recipient Patient ID</label>
+        <input type="number" id="issue-patient-id" name="patientId" min="1" required placeholder="e.g. 1">
+      </div>
+      <div class="field">
+        <label for="issue-request-id">Blood Request ID (Optional)</label>
+        <input type="number" id="issue-request-id" name="requestId" min="1" placeholder="e.g. 1">
+      </div>
+      <div class="field field-wide">
+        <label for="issue-notes">Issue Notes</label>
+        <input type="text" id="issue-notes" name="notes" placeholder="e.g. Handed to ICU nursing staff">
+      </div>
+      <div class="form-actions">
+        <button type="submit">Issue Unit</button>
+        <p id="issue-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Discard / Quarantine Unit -->
+  <dialog id="dialog-discard" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">Discard or Quarantine Unit</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-discard').close()">✕</button>
+    </div>
+    <form id="form-discard" class="form-grid">
+      <input type="hidden" id="discard-unit-id" name="unitId">
+      <div class="field field-wide">
+        <label for="discard-action">Status Update</label>
+        <select id="discard-action" name="status" required>
+          <option value="DISCARDED">Discard Unit (Biohazard Disposal)</option>
+          <option value="QUARANTINED">Quarantine Unit (Hold for Investigation)</option>
+        </select>
+      </div>
+      <div class="field field-wide">
+        <label for="discard-reason">Reason for Action (Required)</label>
+        <input type="text" id="discard-reason" name="reason" required placeholder="e.g. Expired shelf-life, broken seal, clotted, positive serology...">
+      </div>
+      <div class="form-actions">
+        <button type="submit">Confirm Action</button>
+        <p id="discard-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: History & Audit Trail -->
+  <dialog id="dialog-history" class="workflow-dialog" style="max-width: 800px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 id="dialog-history-title" style="margin: 0;">Request Audit History</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-history').close()">✕</button>
+    </div>
+    <div id="dialog-history-content">Loading history…</div>
+  </dialog>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/role-dashboard.js"></script>
+  <script src="/js/blood-bank.js"></script>
+  <script src="/js/portal-navigation.js"></script>
+</body>
+</html>

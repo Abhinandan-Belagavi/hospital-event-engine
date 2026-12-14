@@ -1,0 +1,793 @@
+{
+  "tag": "after",
+  "measuredAt": "2026-10-29T18:42:24.270Z",
+  "base": "http://127.0.0.1:3312",
+  "database": "hospital_event_engine_qa",
+  "rounds": 7,
+  "logins": {
+    "admin": {
+      "ms": 937.6,
+      "role": "ADMIN"
+    },
+    "doctor": {
+      "ms": 845.1,
+      "role": "DOCTOR"
+    },
+    "nurse": {
+      "ms": 824.5,
+      "role": "NURSE"
+    },
+    "receptionist": {
+      "ms": 657.3,
+      "role": "RECEPTIONIST"
+    },
+    "emergency": {
+      "ms": 593.9,
+      "role": "EMERGENCY_STAFF"
+    },
+    "bloodbank": {
+      "ms": 713.5,
+      "role": "BLOOD_BANK_STAFF"
+    },
+    "patient": {
+      "ms": 546.6,
+      "role": "PATIENT"
+    }
+  },
+  "bundles": {
+    "admin": {
+      "requestCount": 15,
+      "wall": {
+        "n": 7,
+        "mean": 80.5,
+        "p50": 82.6,
+        "p95": 89.3,
+        "min": 67.1,
+        "max": 89.3
+      },
+      "errors": 0,
+      "failedRequests": [],
+      "requests": {
+        "/api/auth/staff/me": {
+          "n": 7,
+          "mean": 21.7,
+          "p50": 22.5,
+          "p95": 29.3,
+          "min": 15.2,
+          "max": 29.3
+        },
+        "/api/admin/summary": {
+          "n": 7,
+          "mean": 58.6,
+          "p50": 61.1,
+          "p95": 66.1,
+          "min": 52.5,
+          "max": 66.1
+        },
+        "/api/admin/events?page=1&pageSize=20": {
+          "n": 7,
+          "mean": 52,
+          "p50": 51.5,
+          "p95": 63.6,
+          "min": 43,
+          "max": 63.6
+        },
+        "/api/admin/events?status=FAILED&page=1&pageSize=20": {
+          "n": 7,
+          "mean": 53.3,
+          "p50": 52,
+          "p95": 59.5,
+          "min": 48.9,
+          "max": 59.5
+        },
+        "/api/admin/staff?page=1&pageSize=20": {
+          "n": 7,
+          "mean": 52.9,
+          "p50": 52.3,
+          "p95": 60.9,
+          "min": 46.4,
+          "max": 60.9
+        },
+        "/api/resources": {
+          "n": 7,
+          "mean": 38.1,
+          "p50": 36.9,
+          "p95": 45.7,
+          "min": 34.4,
+          "max": 45.7
+        },
+        "/api/resources/beds": {
+          "n": 7,
+          "mean": 41.6,
+          "p50": 38.3,
+          "p95": 54,
+          "min": 33.6,
+          "max": 54
+        },
+        "/api/notifications?unread=true": {
+          "n": 7,
+          "mean": 39,
+          "p50": 38.3,
+          "p95": 47.9,
+          "min": 33.4,
+          "max": 47.9
+        },
+        "/api/admin/notifications?page=1&pageSize=20": {
+          "n": 7,
+          "mean": 60.3,
+          "p50": 59.9,
+          "p95": 73.2,
+          "min": 52.8,
+          "max": 73.2
+        },
+        "/api/admin/audit?page=1&pageSize=20": {
+          "n": 7,
+          "mean": 54.5,
+          "p50": 54.2,
+          "p95": 61.1,
+          "min": 50.3,
+          "max": 61.1
+        },
+        "/api/admin/system-health": {
+          "n": 7,
+          "mean": 45.9,
+          "p50": 44.6,
+          "p95": 53.4,
+          "min": 42.2,
+          "max": 53.4
+        },
+        "/api/admin/analytics?startDate=2026-10-23&endDate=2026-10-29&previousStartDate=2026-10-16&previousEndDate=2026-10-22&interval=day": {
+          "n": 7,
+          "mean": 76.5,
+          "p50": 80.2,
+          "p95": 85.9,
+          "min": 63.1,
+          "max": 85.9
+        },
+        "/api/admin/sla-rules": {
+          "n": 7,
+          "mean": 39,
+          "p50": 41.5,
+          "p95": 44.9,
+          "min": 28.1,
+          "max": 44.9
+        },
+        "/api/blood-bank/inventory/summary": {
+          "n": 7,
+          "mean": 47.8,
+          "p50": 48.1,
+          "p95": 55.4,
+          "min": 39.4,
+          "max": 55.4
+        },
+        "/api/blood-bank/requests": {
+          "n": 7,
+          "mean": 41.8,
+          "p50": 39.9,
+          "p95": 49.1,
+          "min": 37.7,
+          "max": 49.1
+        }
+      }
+    },
+    "doctor": {
+      "requestCount": 8,
+      "wall": {
+        "n": 7,
+        "mean": 38.7,
+        "p50": 37.5,
+        "p95": 45,
+        "min": 30.7,
+        "max": 45
+      },
+      "errors": 0,
+      "failedRequests": [],
+      "requests": {
+        "/api/auth/staff/me": {
+          "n": 7,
+          "mean": 17.9,
+          "p50": 18.4,
+          "p95": 21.5,
+          "min": 14.9,
+          "max": 21.5
+        },
+        "/api/doctor/events": {
+          "n": 7,
+          "mean": 31.4,
+          "p50": 31.4,
+          "p95": 39.1,
+          "min": 24.7,
+          "max": 39.1
+        },
+        "/api/notifications?unread=true": {
+          "n": 7,
+          "mean": 26.3,
+          "p50": 25.5,
+          "p95": 34.5,
+          "min": 19.5,
+          "max": 34.5
+        },
+        "/api/doctor/patients": {
+          "n": 7,
+          "mean": 31,
+          "p50": 31.6,
+          "p95": 38.5,
+          "min": 22.9,
+          "max": 38.5
+        },
+        "/api/doctor/blood-tests": {
+          "n": 7,
+          "mean": 29.2,
+          "p50": 27.8,
+          "p95": 38.4,
+          "min": 23.6,
+          "max": 38.4
+        },
+        "/api/doctor/appointments": {
+          "n": 7,
+          "mean": 31.6,
+          "p50": 32.3,
+          "p95": 39.4,
+          "min": 24.9,
+          "max": 39.4
+        },
+        "/api/doctor/blood-requests": {
+          "n": 7,
+          "mean": 32.8,
+          "p50": 32.3,
+          "p95": 41.6,
+          "min": 25.6,
+          "max": 41.6
+        },
+        "/api/doctor/blood-inventory/availability": {
+          "n": 7,
+          "mean": 34.9,
+          "p50": 35.4,
+          "p95": 40,
+          "min": 27.4,
+          "max": 40
+        }
+      }
+    },
+    "nurse": {
+      "requestCount": 10,
+      "wall": {
+        "n": 7,
+        "mean": 39.4,
+        "p50": 38.6,
+        "p95": 48.5,
+        "min": 33.5,
+        "max": 48.5
+      },
+      "errors": 0,
+      "failedRequests": [],
+      "requests": {
+        "/api/auth/staff/me": {
+          "n": 7,
+          "mean": 19.7,
+          "p50": 19.3,
+          "p95": 23.4,
+          "min": 16.9,
+          "max": 23.4
+        },
+        "/api/nurse/events": {
+          "n": 7,
+          "mean": 29.5,
+          "p50": 28,
+          "p95": 38.5,
+          "min": 22.9,
+          "max": 38.5
+        },
+        "/api/notifications?unread=true": {
+          "n": 7,
+          "mean": 29,
+          "p50": 30.3,
+          "p95": 34.9,
+          "min": 23.2,
+          "max": 34.9
+        },
+        "/api/resources": {
+          "n": 7,
+          "mean": 28.9,
+          "p50": 28.2,
+          "p95": 35.4,
+          "min": 24,
+          "max": 35.4
+        },
+        "/api/nurse/beds": {
+          "n": 7,
+          "mean": 33.8,
+          "p50": 32.8,
+          "p95": 45.7,
+          "min": 25.5,
+          "max": 45.7
+        },
+        "/api/nurse/patients-awaiting-bed": {
+          "n": 7,
+          "mean": 32.9,
+          "p50": 32.9,
+          "p95": 46.6,
+          "min": 24.8,
+          "max": 46.6
+        },
+        "/api/nurse/patients": {
+          "n": 7,
+          "mean": 32.9,
+          "p50": 34.5,
+          "p95": 41.4,
+          "min": 25.3,
+          "max": 41.4
+        },
+        "/api/nurse/blood-tests": {
+          "n": 7,
+          "mean": 34,
+          "p50": 34.8,
+          "p95": 40.5,
+          "min": 26.5,
+          "max": 40.5
+        },
+        "/api/nurse/blood-requests": {
+          "n": 7,
+          "mean": 34.8,
+          "p50": 35.5,
+          "p95": 42.5,
+          "min": 28,
+          "max": 42.5
+        },
+        "/api/nurse/blood-inventory/availability": {
+          "n": 7,
+          "mean": 36.3,
+          "p50": 36,
+          "p95": 43.2,
+          "min": 29.9,
+          "max": 43.2
+        }
+      }
+    },
+    "receptionist": {
+      "requestCount": 10,
+      "wall": {
+        "n": 7,
+        "mean": 33.6,
+        "p50": 33.2,
+        "p95": 40.6,
+        "min": 28.1,
+        "max": 40.6
+      },
+      "errors": 0,
+      "failedRequests": [],
+      "requests": {
+        "/api/auth/staff/me": {
+          "n": 7,
+          "mean": 18,
+          "p50": 15.8,
+          "p95": 25.8,
+          "min": 14.6,
+          "max": 25.8
+        },
+        "/api/receptionist/events": {
+          "n": 7,
+          "mean": 27,
+          "p50": 26.9,
+          "p95": 34.6,
+          "min": 20.2,
+          "max": 34.6
+        },
+        "/api/notifications?unread=true": {
+          "n": 7,
+          "mean": 23.8,
+          "p50": 23.5,
+          "p95": 30.6,
+          "min": 19.6,
+          "max": 30.6
+        },
+        "/api/resources": {
+          "n": 7,
+          "mean": 23.2,
+          "p50": 22.3,
+          "p95": 29,
+          "min": 16.9,
+          "max": 29
+        },
+        "/api/receptionist/overview": {
+          "n": 7,
+          "mean": 31.4,
+          "p50": 30.1,
+          "p95": 36,
+          "min": 27,
+          "max": 36
+        },
+        "/api/receptionist/emergency-patients": {
+          "n": 7,
+          "mean": 27.1,
+          "p50": 27.5,
+          "p95": 34.7,
+          "min": 21.6,
+          "max": 34.7
+        },
+        "/api/receptionist/patients": {
+          "n": 7,
+          "mean": 28.9,
+          "p50": 29.6,
+          "p95": 38.6,
+          "min": 23.4,
+          "max": 38.6
+        },
+        "/api/receptionist/doctors": {
+          "n": 7,
+          "mean": 26.8,
+          "p50": 26.7,
+          "p95": 31.4,
+          "min": 22.8,
+          "max": 31.4
+        },
+        "/api/receptionist/beds": {
+          "n": 7,
+          "mean": 25.9,
+          "p50": 25.1,
+          "p95": 31.7,
+          "min": 20,
+          "max": 31.7
+        },
+        "/api/receptionist/appointments": {
+          "n": 7,
+          "mean": 28.5,
+          "p50": 25.4,
+          "p95": 39.2,
+          "min": 22.6,
+          "max": 39.2
+        }
+      }
+    },
+    "emergency": {
+      "requestCount": 5,
+      "wall": {
+        "n": 7,
+        "mean": 14,
+        "p50": 12.6,
+        "p95": 22.3,
+        "min": 11.2,
+        "max": 22.3
+      },
+      "errors": 0,
+      "failedRequests": [],
+      "requests": {
+        "/api/auth/staff/me": {
+          "n": 7,
+          "mean": 9,
+          "p50": 8.1,
+          "p95": 17.3,
+          "min": 4.9,
+          "max": 17.3
+        },
+        "/api/emergency/events": {
+          "n": 7,
+          "mean": 12.2,
+          "p50": 11.5,
+          "p95": 19.3,
+          "min": 9.3,
+          "max": 19.3
+        },
+        "/api/notifications?unread=true": {
+          "n": 7,
+          "mean": 12,
+          "p50": 11.2,
+          "p95": 20.6,
+          "min": 8.7,
+          "max": 20.6
+        },
+        "/api/resources": {
+          "n": 7,
+          "mean": 12.2,
+          "p50": 10.6,
+          "p95": 21.9,
+          "min": 9,
+          "max": 21.9
+        },
+        "/api/emergency/doctors": {
+          "n": 7,
+          "mean": 12.8,
+          "p50": 11.6,
+          "p95": 21.3,
+          "min": 9.7,
+          "max": 21.3
+        }
+      }
+    },
+    "bloodbank": {
+      "requestCount": 6,
+      "wall": {
+        "n": 7,
+        "mean": 25.9,
+        "p50": 21.4,
+        "p95": 40.8,
+        "min": 19.7,
+        "max": 40.8
+      },
+      "errors": 0,
+      "failedRequests": [],
+      "requests": {
+        "/api/auth/staff/me": {
+          "n": 7,
+          "mean": 13.1,
+          "p50": 10.9,
+          "p95": 21,
+          "min": 8.6,
+          "max": 21
+        },
+        "/api/blood-bank/events": {
+          "n": 7,
+          "mean": 19.6,
+          "p50": 19,
+          "p95": 27.4,
+          "min": 15,
+          "max": 27.4
+        },
+        "/api/notifications?unread=true": {
+          "n": 7,
+          "mean": 17.9,
+          "p50": 17,
+          "p95": 30.5,
+          "min": 11.5,
+          "max": 30.5
+        },
+        "/api/blood-bank/requests": {
+          "n": 7,
+          "mean": 19.6,
+          "p50": 17.9,
+          "p95": 32.9,
+          "min": 12.7,
+          "max": 32.9
+        },
+        "/api/blood-bank/inventory/summary": {
+          "n": 7,
+          "mean": 24.4,
+          "p50": 19.7,
+          "p95": 39,
+          "min": 18.3,
+          "max": 39
+        },
+        "/api/blood-bank/inventory": {
+          "n": 7,
+          "mean": 23.2,
+          "p50": 19.3,
+          "p95": 35.4,
+          "min": 14.6,
+          "max": 35.4
+        }
+      }
+    },
+    "patient": {
+      "requestCount": 6,
+      "wall": {
+        "n": 7,
+        "mean": 23.8,
+        "p50": 21,
+        "p95": 38.8,
+        "min": 14.6,
+        "max": 38.8
+      },
+      "errors": 0,
+      "failedRequests": [],
+      "requests": {
+        "/api/auth/patient/me": {
+          "n": 7,
+          "mean": 14,
+          "p50": 12.2,
+          "p95": 23.1,
+          "min": 9.6,
+          "max": 23.1
+        },
+        "/api/patient/events": {
+          "n": 7,
+          "mean": 18.1,
+          "p50": 15.3,
+          "p95": 30.7,
+          "min": 11.6,
+          "max": 30.7
+        },
+        "/api/patient/workflow": {
+          "n": 7,
+          "mean": 21.3,
+          "p50": 20.2,
+          "p95": 28.1,
+          "min": 13.5,
+          "max": 28.1
+        },
+        "/api/patient/notifications": {
+          "n": 7,
+          "mean": 19,
+          "p50": 17.6,
+          "p95": 27.9,
+          "min": 12,
+          "max": 27.9
+        },
+        "/api/patient/profile": {
+          "n": 7,
+          "mean": 19.6,
+          "p50": 18.3,
+          "p95": 28.6,
+          "min": 13.7,
+          "max": 28.6
+        },
+        "/api/patient/appointments": {
+          "n": 7,
+          "mean": 20.6,
+          "p50": 17.1,
+          "p95": 36.8,
+          "min": 12.4,
+          "max": 36.8
+        }
+      }
+    }
+  },
+  "concurrency": {
+    "allPortals": {
+      "wall": {
+        "n": 3,
+        "mean": 291.6,
+        "p50": 294.8,
+        "p95": 320.6,
+        "min": 259.5,
+        "max": 320.6
+      },
+      "errors": 0,
+      "slowestRequest": {
+        "n": 3,
+        "mean": 289.1,
+        "p50": 291.4,
+        "p95": 318.1,
+        "min": 257.9,
+        "max": 318.1
+      }
+    },
+    "fiveAdminTabs": {
+      "wall": {
+        "n": 3,
+        "mean": 294.9,
+        "p50": 265.3,
+        "p95": 364.5,
+        "min": 255.1,
+        "max": 364.5
+      },
+      "errors": 0,
+      "slowestRequest": {
+        "n": 3,
+        "mean": 289.2,
+        "p50": 256.2,
+        "p95": 362.2,
+        "min": 249.2,
+        "max": 362.2
+      }
+    }
+  },
+  "operations": {
+    "search": {
+      "wall": {
+        "n": 7,
+        "mean": 30,
+        "p50": 28.2,
+        "p95": 44.9,
+        "min": 18.2,
+        "max": 44.9
+      },
+      "requests": {
+        "/api/admin/staff?search=doctor&page=1&pageSize=20": {
+          "n": 7,
+          "mean": 15.5,
+          "p50": 10.9,
+          "p95": 31.4,
+          "min": 5.9,
+          "max": 31.4
+        },
+        "/api/admin/staff?role=NURSE&page=1&pageSize=20": {
+          "n": 7,
+          "mean": 17.8,
+          "p50": 17.7,
+          "p95": 28.9,
+          "min": 10.7,
+          "max": 28.9
+        },
+        "/api/admin/events?eventType=EMERGENCY_REGISTERED&page=1&pageSize=20": {
+          "n": 7,
+          "mean": 19.3,
+          "p50": 17,
+          "p95": 32.4,
+          "min": 12.2,
+          "max": 32.4
+        },
+        "/api/admin/audit?page=1&pageSize=20": {
+          "n": 7,
+          "mean": 29.2,
+          "p50": 27.4,
+          "p95": 44.4,
+          "min": 17.6,
+          "max": 44.4
+        }
+      }
+    },
+    "registration": {
+      "attempts": [
+        {
+          "status": 201,
+          "ms": 816
+        },
+        {
+          "status": 201,
+          "ms": 724.1
+        },
+        {
+          "status": 201,
+          "ms": 773.2
+        }
+      ],
+      "stats": {
+        "n": 3,
+        "mean": 771.1,
+        "p50": 773.2,
+        "p95": 816,
+        "min": 724.1,
+        "max": 816
+      },
+      "failures": 0
+    },
+    "staffCreation": {
+      "attempts": [
+        {
+          "status": 201,
+          "ms": 753.7
+        },
+        {
+          "status": 201,
+          "ms": 797.4
+        }
+      ],
+      "stats": {
+        "n": 2,
+        "mean": 775.5,
+        "p50": 753.7,
+        "p95": 797.4,
+        "min": 753.7,
+        "max": 797.4
+      },
+      "failures": 0
+    },
+    "eventPipeline": {
+      "createA": {
+        "status": 201,
+        "ms": 35.6
+      },
+      "createB": {
+        "status": 201,
+        "ms": 37.4
+      },
+      "firstEvent": {
+        "id": 206,
+        "status": "PROCESSED",
+        "processingMs": 93,
+        "createdToProcessedMs": 1631
+      },
+      "secondEvent": {
+        "id": 207,
+        "status": "PROCESSED",
+        "processingMs": 17,
+        "createdToProcessedMs": 1670
+      },
+      "notifications": {
+        "total": 14,
+        "sent": "0",
+        "failed": "0",
+        "pending": "14",
+        "firstDeliveredAfterEventMs": null,
+        "lastDeliveredAfterEventMs": null
+      }
+    }
+  },
+  "databaseSnapshot": {
+    "events": 205,
+    "notifications": 759,
+    "patients": 47,
+    "staff": 17,
+    "audit_logs": 821
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Emergency dashboard · Hospital Event Engine</title><link rel="stylesheet" href="/css/style.css"></head>
+<body data-portal="EMERGENCY_STAFF">
+  <header class="site-header"><div class="header-inner"><div class="brand">HOSPITAL <span>EVENT ENGINE</span></div><div class="header-user"><span data-user-name></span><span class="badge" data-user-role></span><button class="button-secondary button-small" data-logout>Sign out</button></div></div></header>
+  <main class="page">
+    <div class="page-heading"><div><h1>Emergency operations</h1><p class="subtle">Triage urgent events and coordinate rapid response.</p></div></div>
+    <p id="page-message" class="message" aria-live="polite"></p>
+    <div class="grid">
+    <section class="card role-overview emergency-overview" id="emergency-overview">
+      <h2>Emergency status</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">Active emergency cases</span><strong class="stat-value" data-emergency-stat="cases">—</strong></div>
+        <div class="stat"><span class="stat-label">Open urgent events</span><strong class="stat-value" data-emergency-stat="alerts">—</strong></div>
+        <div class="stat"><span class="stat-label">Tracked resources</span><strong class="stat-value" data-emergency-stat="resources">—</strong></div>
+      </div>
+      <p class="subtle">Live counts reflect the events and inventory currently available to your role.</p>
+    </section>
+      <section class="card card-half"><h2>Raise an emergency event</h2><form id="event-form" class="form-grid">
+        <input type="hidden" name="eventType" value="EMERGENCY"><input type="hidden" name="priority" value="URGENT">
+        <div class="field"><label for="patientId">Patient record ID (optional)</label><input id="patientId" name="patientId" type="number" min="1"></div>
+        <div class="field field-wide"><label for="summary">Situation summary</label><textarea id="summary" name="summary" minlength="5" maxlength="500" required placeholder="Describe the operational emergency"></textarea></div>
+        <div class="form-actions"><button type="submit">Send urgent alert</button><p id="event-message" class="message" aria-live="polite"></p></div>
+      </form></section>
+      <section class="card card-half"><h2>Available resources</h2><div id="resource-list" class="resource-list"></div></section>
+      <section class="card card-half"><h2>Register emergency patient</h2><form id="emergency-register-form" class="form-grid">
+        <div class="field field-wide"><label for="emergency-name">Full name</label><input id="emergency-name" name="name" required maxlength="120"></div>
+        <div class="field field-wide"><label for="emergency-email">Email for portal credentials</label><input id="emergency-email" name="email" type="email" required maxlength="254"></div>
+        <div class="field"><label for="emergency-mobile">Mobile number</label><input id="emergency-mobile" name="mobileNumber" type="tel" required maxlength="20"></div>
+        <div class="field"><label for="emergency-dob">Date of birth</label><input id="emergency-dob" name="dateOfBirth" type="date" required></div>
+        <div class="field field-wide"><label for="emergency-address">Address</label><textarea id="emergency-address" name="address" required maxlength="500"></textarea></div>
+        <div class="field"><label for="emergency-gender">Gender</label><select id="emergency-gender" name="gender" required><option value="">Choose…</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option><option value="PREFER_NOT_TO_SAY">Prefer not to say</option></select></div>
+        <div class="field"><label for="emergency-blood-group">Blood group (optional)</label><select id="emergency-blood-group" name="bloodGroup"><option value="">Not provided</option><option>A_POSITIVE</option><option>A_NEGATIVE</option><option>B_POSITIVE</option><option>B_NEGATIVE</option><option>AB_POSITIVE</option><option>AB_NEGATIVE</option><option>O_POSITIVE</option><option>O_NEGATIVE</option></select></div>
+        <div class="field"><label for="emergency-contact">Emergency contact (optional)</label><input id="emergency-contact" name="emergencyContact" type="tel" maxlength="20"></div>
+        <div class="field field-wide"><label for="emergency-doctor">Assign doctor (optional)</label><select id="emergency-doctor" name="doctorId"><option value="">Not assigned</option></select></div>
+        <div class="form-actions"><button type="submit">Register critical emergency</button><p id="emergency-register-message" class="message" aria-live="polite"></p></div>
+      </form></section>
+      <section class="card"><h2>Emergency event queue</h2><div class="table-wrap"><table><thead><tr><th>Event</th><th>Type</th><th>Summary</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="events-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>Notifications</h2><div id="notifications" class="notification-list"></div></section>
+    </div>
+  </main>
+  <script src="/js/shared.js"></script><script src="/js/role-dashboard.js"></script><script src="/js/emergency.js"></script><script src="/js/portal-navigation.js"></script>
+</body></html>

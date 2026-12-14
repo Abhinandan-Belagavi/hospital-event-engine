@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Patient portal · Hospital Event Engine</title><link rel="stylesheet" href="/css/style.css"></head>
+<body data-portal="PATIENT">
+  <header class="site-header"><div class="header-inner"><div class="brand">HOSPITAL <span>EVENT ENGINE</span></div><div class="header-user"><span data-user-name></span><span class="badge" data-user-role></span><button class="button-secondary button-small" data-logout>Sign out</button></div></div></header>
+  <main class="page">
+    <div class="page-heading"><div><h1>Patient portal</h1><p class="subtle">Send operational requests and check their progress.</p></div></div>
+    <p id="page-message" class="message" aria-live="polite"></p>
+    <div class="grid">
+      <section class="card patient-welcome" id="patient-overview">
+        <div class="welcome-mark" aria-hidden="true">+</div>
+        <div><p class="eyebrow">YOUR CARE, IN ONE PLACE</p><h2>Welcome, <span id="patient-greeting">there</span></h2>
+          <p class="subtle">Patient ID <strong id="patient-code">Loading…</strong></p></div>
+        <img class="patient-illustration" src="/assets/patient-care.svg" alt="Illustration of a patient speaking with a clinician">
+        <div id="patient-notification-preview" class="patient-notification-preview" aria-live="polite"><p class="empty">Loading notifications…</p></div>
+      </section>
+      <section class="card card-half"><h2>Request an appointment</h2><form id="appointment-form" class="form-grid">
+        <div class="field field-wide"><label for="summary">Request details</label><textarea id="summary" name="summary" minlength="5" maxlength="500" required placeholder="Share your preferred timing or other scheduling details."></textarea></div>
+        <div class="form-actions"><button type="submit">Send request</button><p id="appointment-message" class="message" aria-live="polite"></p></div>
+      </form></section>
+      <section class="card card-half" id="patient-portal-intro"><h2>What this portal does</h2><p class="subtle">This is an operational request tracker, not a medical record. It does not provide medical advice or store clinical notes.</p></section>
+      <section class="card" id="patient-profile">
+        <h2>My profile</h2>
+        <div id="patient-profile-info" class="workflow-details"><div class="empty">Loading profile…</div></div>
+        <h3 class="profile-section-heading">My care team and location</h3>
+        <div id="patient-workflow" class="workflow-details"><div class="empty">Loading care details…</div></div>
+      </section>
+      <section class="card"><h2>My appointments and follow-up reminders</h2><p class="subtle">Only appointments linked to your account are shown. Reminder delivery status may include in-app and email channels.</p><div class="table-wrap"><table class="workflow-table"><thead><tr><th>Date and time (IST)</th><th>Doctor / hospital</th><th>Status</th><th>Instructions</th><th>Reminder</th></tr></thead><tbody id="patient-appointments"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>My blood tests</h2><div class="table-wrap"><table class="workflow-table"><thead><tr><th>Test</th><th>Status</th><th>Result</th><th>Updated</th></tr></thead><tbody id="patient-tests"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>My notifications</h2><div id="patient-notifications" class="notification-list"></div></section>
+      <section class="card"><h2>My request history</h2>      <div class="table-wrap"><table><thead><tr><th>Request</th><th>Details</th><th>Status</th><th>Submitted</th></tr></thead><tbody id="patient-events"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></section>
+    </div>
+  </main>
+  <script src="/js/shared.js"></script><script src="/js/patient.js"></script><script src="/js/portal-navigation.js"></script>
+</body></html>

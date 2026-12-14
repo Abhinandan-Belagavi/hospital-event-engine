@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Doctor dashboard · Hospital Event Engine</title><link rel="stylesheet" href="/css/style.css"></head>
+<body data-portal="DOCTOR">
+  <header class="site-header"><div class="header-inner"><div class="brand">HOSPITAL <span>EVENT ENGINE</span></div><div class="header-user"><span data-user-name></span><span class="badge" data-user-role></span><button class="button-secondary button-small" data-logout>Sign out</button></div></div></header>
+  <main class="page">
+    <div class="page-heading"><div><h1>Doctor dashboard</h1><p class="subtle">Review clinical operational alerts assigned to the medical team.</p></div></div>
+    <p id="page-message" class="message" aria-live="polite"></p>
+    <div class="grid">
+    <section class="card role-overview" id="doctor-overview">
+      <h2>Care at a glance</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">Assigned patients</span><strong class="stat-value" data-doctor-stat="patients">—</strong></div>
+        <div class="stat"><span class="stat-label">Tests awaiting review</span><strong class="stat-value" data-doctor-stat="tests">—</strong></div>
+        <div class="stat"><span class="stat-label">Open alerts</span><strong class="stat-value" data-doctor-stat="alerts">—</strong></div>
+      </div>
+      <p class="subtle">Patient and test details are available in their dedicated pages.</p>
+    </section>
+      <section class="card card-half"><h2>Report an event</h2><form id="event-form" class="form-grid">
+        <div class="field"><label for="eventType">Event type</label><select id="eventType" name="eventType"><option>VITALS_ALERT</option><option>EMERGENCY</option><option>PATIENT_ADMITTED</option></select></div>
+        <div class="field"><label for="priority">Priority</label><select id="priority" name="priority"><option>NORMAL</option><option>HIGH</option><option>URGENT</option><option>LOW</option></select></div>
+        <div class="field"><label for="patientId">Patient record ID (optional)</label><input id="patientId" name="patientId" type="number" min="1"></div>
+        <div class="field field-wide"><label for="summary">Operational summary</label><textarea id="summary" name="summary" minlength="5" maxlength="500" required></textarea></div>
+        <div class="form-actions"><button type="submit">Submit event</button><p id="event-message" class="message" aria-live="polite"></p></div>
+      </form></section>
+      <section class="card card-half"><h2>Available resources</h2><div id="resource-list" class="resource-list"></div></section>
+      <section class="card"><h2>My assigned patients</h2>
+        <p class="subtle">Only patients assigned to you are listed. Open a patient to review demographics, allocation, and the responsible nurse.</p>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Patient</th><th>Category</th><th>Care setting</th><th>Ward / Room / Bed</th><th>Responsible nurse</th><th>Action</th></tr></thead><tbody id="doctor-patients"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="card"><h2>Consultation notes</h2><p class="subtle">Record a consultation against an assigned patient. The consultation is linked to both the patient and your doctor account and is retrievable from the history below.</p>
+        <form id="consultation-form" class="form-grid">
+          <div class="field field-wide"><label for="consultation-patient">Assigned patient</label><select id="consultation-patient" name="patientId" required><option value="">Choose patient…</option></select></div>
+          <div class="field field-wide"><div id="consultation-patient-info" class="workflow-details"><div class="empty">Select a patient to review their basic information.</div></div></div>
+          <div class="field"><label for="consultation-at">Consultation date and time (IST)</label><input id="consultation-at" name="consultationAt" type="datetime-local" required></div>
+          <div class="field"><label for="consultation-symptoms">Symptoms / presenting complaints</label><textarea id="consultation-symptoms" name="symptoms" maxlength="3000"></textarea></div>
+          <div class="field"><label for="consultation-observations">Observations</label><textarea id="consultation-observations" name="observations" maxlength="3000"></textarea></div>
+          <div class="field"><label for="consultation-findings">Clinical findings</label><textarea id="consultation-findings" name="clinicalFindings" maxlength="3000"></textarea></div>
+          <div class="field"><label for="consultation-diagnosis">Diagnosis</label><textarea id="consultation-diagnosis" name="diagnosis" maxlength="3000"></textarea></div>
+          <div class="field field-wide"><label for="consultation-treatment">Treatment / advice</label><textarea id="consultation-treatment" name="treatmentInstructions" maxlength="3000"></textarea></div>
+          <div class="field field-wide"><label for="consultation-medication">Prescribed medication (if supported by your workflow)</label><textarea id="consultation-medication" name="prescribedMedication" maxlength="3000"></textarea></div>
+          <div class="field field-wide"><label for="consultation-notes">Consultation notes</label><textarea id="consultation-notes" name="notes" required maxlength="5000"></textarea></div>
+          <div class="form-actions"><button type="submit">Save consultation</button><p id="consultation-message" class="message" aria-live="polite"></p></div>
+        </form>
+        <div class="field"><label for="consultation-history-patient">Consultation history</label><select id="consultation-history-patient"><option value="">Choose assigned patient…</option></select></div>
+        <div id="consultation-history" class="workflow-details"><div class="empty">Select a patient to view your authorized consultation history.</div></div>
+      </section>
+      <section class="card"><h2>Follow-up appointments</h2>
+        <p class="subtle">Schedule follow-ups for assigned patients. Reminders are dispatched 24 hours before the appointment (immediately when scheduled with less than 24 hours notice).</p>
+        <form id="followup-form" class="form-grid">
+          <div class="field field-wide"><label for="followup-patient">Assigned patient</label><select id="followup-patient" name="patientId" required><option value="">Choose patient…</option></select></div>
+          <div class="field"><label for="followup-at">Follow-up date and time (IST)</label><input id="followup-at" name="appointmentAt" type="datetime-local" required></div>
+          <div class="field"><label for="followup-instructions">Reason / instructions</label><input id="followup-instructions" name="instructions" maxlength="1000"></div>
+          <div class="form-actions"><button type="submit">Schedule follow-up</button><p id="followup-message" class="message" aria-live="polite"></p></div>
+        </form>
+        <div class="field"><label for="doctor-appointment-filter">Filter appointments</label><select id="doctor-appointment-filter"><option value="ALL">All appointments</option><option value="VIP">VIP appointments</option><option value="NORMAL">Normal appointments</option><option value="PENDING">Pending scheduling</option><option value="CONFIRMED">Confirmed appointments</option></select></div>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Patient</th><th>Category</th><th>Appointment (IST)</th><th>Assigned doctor</th><th>Status / instructions</th><th>Scheduling priority</th><th>Reminder</th><th>Actions</th></tr></thead><tbody id="doctor-appointments"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="card"><h2>Blood test requests</h2>
+        <p class="subtle">Request a laboratory test for an assigned patient. The request is routed to the responsible nurse and continues through the Blood Bank workflow.</p>
+        <form id="blood-test-request-form" class="form-grid">
+          <div class="field"><label for="blood-test-patient">Assigned patient</label><select id="blood-test-patient" name="patientId" required><option value="">Choose patient…</option></select></div>
+          <div class="field"><label for="blood-test-name">Test name</label><input id="blood-test-name" name="testName" maxlength="120" required></div>
+          <div class="form-actions"><button type="submit">Request test</button><p id="blood-test-message" class="message" aria-live="polite"></p></div>
+        </form>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Patient</th><th>Test</th><th>Status</th><th>Result</th></tr></thead><tbody id="doctor-tests"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+      </section>
+      
+      <section class="card" id="doctor-blood-requests">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+          <h2>Blood Requests &amp; Transfusion Orders</h2>
+          <button type="button" class="button" id="btn-create-blood-request">+ New Blood Request</button>
+        </div>
+        <p class="subtle">Create transfusion orders or component requests for your assigned patients. Track nurse collection, testing progress, and authorized results.</p>
+        <p id="doctor-blood-message" class="message" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Patient</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Sample Barcode</th>
+                <th>Laboratory Result</th>
+                <th>Requested At (IST)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="doctor-blood-requests-body">
+              <tr><td colspan="10" class="empty">Loading blood requests…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="doctor-blood-availability">
+        <h2>Clinical Blood Product Availability</h2>
+        <p class="subtle">Current blood bank inventory available for clinical decision-making. Doctors cannot modify inventory.</p>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr><th>Blood Group</th><th>Component</th><th>Available Units</th><th>Reserved Units</th><th>Status</th></tr>
+            </thead>
+            <tbody id="doctor-blood-availability-body">
+              <tr><td colspan="5" class="empty">Loading availability…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card"><h2>My event queue</h2><div class="table-wrap"><table><thead><tr><th>Event</th><th>Type</th><th>Summary</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="events-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>Notifications</h2><div id="notifications" class="notification-list"></div></section>
+    </div>
+  </main>
+
+  <dialog id="doctor-blood-request-dialog" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">Create Blood Request</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#doctor-blood-request-dialog').close()">✕</button>
+    </div>
+    <form id="doctor-blood-request-form" class="form-grid">
+      <div class="field field-wide">
+        <label for="dbr-patient">Assigned Patient</label>
+        <select id="dbr-patient" name="patientId" required>
+          <option value="">Select patient…</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dbr-blood-group">Required Blood Group</label>
+        <select id="dbr-blood-group" name="bloodGroup" required>
+          <option value="A_POSITIVE">A+</option><option value="A_NEGATIVE">A-</option>
+          <option value="B_POSITIVE">B+</option><option value="B_NEGATIVE">B-</option>
+          <option value="AB_POSITIVE">AB+</option><option value="AB_NEGATIVE">AB-</option>
+          <option value="O_POSITIVE">O+</option><option value="O_NEGATIVE">O-</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dbr-component">Component / Product</label>
+        <select id="dbr-component" name="componentType" required>
+          <option value="WHOLE_BLOOD">Whole Blood</option>
+          <option value="PACKED_RED_BLOOD_CELLS">Packed Red Blood Cells</option>
+          <option value="FRESH_FROZEN_PLASMA">Fresh Frozen Plasma</option>
+          <option value="PLATELETS">Platelets</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dbr-quantity">Quantity (Units)</label>
+        <input type="number" id="dbr-quantity" name="quantity" min="1" max="10" value="1" required>
+      </div>
+      <div class="field">
+        <label for="dbr-urgency">Clinical Urgency</label>
+        <select id="dbr-urgency" name="urgency" required>
+          <option value="ROUTINE">Routine</option>
+          <option value="URGENT">Urgent</option>
+          <option value="STAT">STAT (Immediate Emergency)</option>
+        </select>
+      </div>
+      <div class="field field-wide">
+        <label for="dbr-reason">Clinical Indication / Reason</label>
+        <textarea id="dbr-reason" name="reasonForRequest" placeholder="e.g. Pre-operative crossmatch, acute hemorrhage, severe anemia..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit">Submit Blood Request</button>
+        <p id="dbr-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="doctor-review-dialog" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 id="doctor-review-title" style="margin: 0;">Blood Test Result &amp; Compatibility</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#doctor-review-dialog').close()">✕</button>
+    </div>
+    <div id="doctor-review-content"></div>
+    <div class="form-actions" style="margin-top: 15px;">
+      <button type="button" class="button" id="btn-confirm-review">Acknowledge &amp; Complete Review</button>
+      <p id="doctor-review-message" class="message" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <dialog id="doctor-patient-dialog" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 id="doctor-patient-dialog-title" style="margin: 0;">Patient details</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#doctor-patient-dialog').close()">✕</button>
+    </div>
+    <div id="doctor-patient-dialog-content"><div class="empty">Loading…</div></div>
+  </dialog>
+
+  <script src="/js/shared.js"></script><script src="/js/role-dashboard.js"></script><script src="/js/doctor.js"></script><script src="/js/portal-navigation.js"></script>
+</body></html>

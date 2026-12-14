@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient sign in · Hospital Event Engine</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="login-page">
+    <section class="login-aside">
+      <div class="brand">HOSPITAL <span>EVENT ENGINE</span></div>
+      <h1>Your requests, with a clear path to the care team.</h1>
+      <p>Sign in to submit an appointment request and follow the status of your operational requests.</p>
+    </section>
+    <section class="login-main">
+      <div class="login-card">
+        <h2>Patient sign in</h2>
+        <p class="subtle">This portal uses your patient ID, not a staff work email.</p>
+        <form id="patient-login-form" class="login-form">
+          <div class="field"><label for="patientId">Patient ID</label><input id="patientId" name="patientId" autocomplete="username" required></div>
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+          <p id="patient-login-message" class="message" aria-live="polite"></p>
+          <button type="submit">Sign in to patient portal</button>
+        </form>
+        <div class="login-links"><a href="/patient-reset.html">Forgot password?</a><a href="/staff-login.html">Staff portal</a></div>
+      </div>
+    </section>
+  </main>
+  <script src="/js/shared.js"></script>
+  <script src="/js/patient-login.js"></script>
+</body>
+</html>

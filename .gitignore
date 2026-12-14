@@ -1,0 +1,10 @@
+node_modules/
+.env
+npm-debug.log*
+.DS_Store
+# Sensitive database backups
+backups/
+
+# Environment and secret files
+.env.*
+!.env.example

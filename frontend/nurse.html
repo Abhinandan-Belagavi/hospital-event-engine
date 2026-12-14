@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nurse dashboard · Hospital Event Engine</title><link rel="stylesheet" href="/css/style.css"></head>
+<body data-portal="NURSE">
+  <header class="site-header"><div class="header-inner"><div class="brand">HOSPITAL <span>EVENT ENGINE</span></div><div class="header-user"><span data-user-name></span><span class="badge" data-user-role></span><button class="button-secondary button-small" data-logout>Sign out</button></div></div></header>
+  <main class="page">
+    <div class="page-heading"><div><h1>Nurse dashboard</h1><p class="subtle">Monitor admission, vitals, and resource events routed to nursing.</p></div></div>
+    <p id="page-message" class="message" aria-live="polite"></p>
+    <div class="grid">
+    <section class="card role-overview" id="nurse-overview">
+      <h2>Ward at a glance</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">Assigned patients</span><strong class="stat-value" data-nurse-stat="patients">—</strong></div>
+        <div class="stat"><span class="stat-label">Pending care tasks</span><strong class="stat-value" data-nurse-stat="tasks">—</strong></div>
+        <div class="stat"><span class="stat-label">Open alerts</span><strong class="stat-value" data-nurse-stat="alerts">—</strong></div>
+      </div>
+      <p class="subtle">Review patient assignments and task details in their dedicated pages.</p>
+    </section>
+      <section class="card card-half"><h2>Report an event</h2><form id="event-form" class="form-grid">
+        <div class="field"><label for="eventType">Event type</label><select id="eventType" name="eventType"><option>VITALS_ALERT</option><option>PATIENT_ADMITTED</option><option>RESOURCE_REQUEST</option></select></div>
+        <div class="field"><label for="priority">Priority</label><select id="priority" name="priority"><option>NORMAL</option><option>HIGH</option><option>URGENT</option><option>LOW</option></select></div>
+        <div class="field"><label for="patientId">Patient record ID (optional)</label><input id="patientId" name="patientId" type="number" min="1"></div>
+        <div class="field field-wide"><label for="summary">Operational summary</label><textarea id="summary" name="summary" minlength="5" maxlength="500" required></textarea></div>
+        <div class="form-actions"><button type="submit">Submit event</button><p id="event-message" class="message" aria-live="polite"></p></div>
+      </form></section>
+      <section class="card card-half"><h2>Available resources</h2><div id="resource-list" class="resource-list"></div></section>
+      <section class="card" id="nurse-assignments">
+        <h2>My nursing responsibility</h2>
+        <p class="subtle">Ward, room, and bed responsibility is assigned by the Admin. You can only view and act on patients within these assignments.</p>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Ward / room</th><th>Scope</th><th>Beds</th><th>Period</th><th>Status</th></tr></thead><tbody id="nurse-assignments-body"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="card"><h2>Ward patients</h2><div class="table-wrap"><table class="workflow-table"><thead><tr><th>Patient</th><th>Category</th><th>Ward / room / bed</th><th>Assigned doctor</th><th>Action</th></tr></thead><tbody id="nurse-patients"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>Ward, bed-vacating and clearance records</h2><p class="subtle">A bed stays unavailable until cleaning/clearance is recorded. Assignments and each bed status transition are kept in history.</p><div class="table-wrap"><table class="workflow-table"><thead><tr><th>Ward / room / bed</th><th>Status</th><th>Patient / admission</th><th>Handover / discharge</th><th>Action</th></tr></thead><tbody id="nurse-beds"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div><div id="bed-history" class="workflow-details"><div class="empty">Select a patient bed history to view past assignments.</div></div></section>
+      <section class="card"><h2>Blood test workflow</h2><div class="table-wrap"><table class="workflow-table"><thead><tr><th>Patient</th><th>Test</th><th>Status</th><th>Result / action</th></tr></thead><tbody id="nurse-tests"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></section>
+      
+      <section class="card" id="nurse-blood-collections">
+        <h2>Assigned Blood Sample Collections &amp; Handover</h2>
+        <p class="subtle">Collect blood samples requested by doctors, record the barcode and collection details, and dispatch them to the Blood Bank.</p>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Patient</th>
+                <th>Product Needed</th>
+                <th>Quantity</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Sample Barcode</th>
+                <th>Collection Info</th>
+                <th>Handover Info</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="nurse-blood-collections-body">
+              <tr><td colspan="10" class="empty">Loading collection tasks…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="nurse-blood-availability">
+        <h2>Clinical Blood Product Availability</h2>
+        <p class="subtle">Current blood bank stock levels available for clinical reference. Nurses cannot modify inventory or publish results.</p>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr><th>Blood Group</th><th>Component</th><th>Available Units</th><th>Reserved Units</th><th>Status</th></tr>
+            </thead>
+            <tbody id="nurse-blood-availability-body">
+              <tr><td colspan="5" class="empty">Loading availability…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card"><h2>My event queue</h2><div class="table-wrap"><table><thead><tr><th>Event</th><th>Type</th><th>Summary</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="events-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>Notifications</h2><div id="notifications" class="notification-list"></div></section>
+    </div>
+  </main>
+
+  <!-- Modal: Record Sample Collection -->
+  <dialog id="dialog-nurse-collect" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 id="dialog-nurse-collect-title" style="margin: 0;">Record Blood Sample Collection</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#dialog-nurse-collect').close()">✕</button>
+    </div>
+    <form id="form-nurse-collect" class="form-grid">
+      <input type="hidden" id="nurse-collect-request-id" name="requestId">
+      <div class="field field-wide">
+        <div id="nurse-collect-info" class="workflow-detail-card"></div>
+      </div>
+      <div class="field field-wide">
+        <label for="nurse-sample-barcode">Sample Barcode / Specimen Identifier (Required)</label>
+        <input type="text" id="nurse-sample-barcode" name="sampleBarcode" required placeholder="e.g. SMP-20261026-001">
+      </div>
+      <div class="field field-wide">
+        <label for="nurse-collection-notes">Collection Notes (Optional)</label>
+        <textarea id="nurse-collection-notes" name="collectionNotes" placeholder="Site of collection (e.g. left median cubital vein), tube type, patient status..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit">Confirm Collection</button>
+        <p id="nurse-collect-message" class="message" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="nurse-patient-dialog" class="workflow-dialog">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 id="nurse-patient-dialog-title" style="margin: 0;">Patient details</h2>
+      <button type="button" class="button-secondary button-small" onclick="document.querySelector('#nurse-patient-dialog').close()">✕</button>
+    </div>
+    <div id="nurse-patient-dialog-content"><div class="empty">Loading…</div></div>
+  </dialog>
+
+  <script src="/js/shared.js"></script><script src="/js/role-dashboard.js"></script><script src="/js/nurse.js"></script><script src="/js/portal-navigation.js"></script>
+</body></html>

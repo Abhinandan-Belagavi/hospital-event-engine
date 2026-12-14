@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin dashboard · Hospital Event Engine</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+      <div class="sidebar-brand">HOSPITAL <span>EVENT ENGINE</span></div>
+      <nav class="admin-nav" aria-label="Admin pages">
+        <a href="#overview" data-admin-page="overview" aria-current="page"><span aria-hidden="true">▦</span> Operations Overview</a>
+        <a href="#staff" data-admin-page="staff"><span aria-hidden="true">♙</span> Staff Management</a>
+        <a href="#patient-categories" data-admin-page="patient-categories"><span aria-hidden="true">♧</span> Patient Categories</a>
+        <a href="#nurse-assignments" data-admin-page="nurse-assignments"><span aria-hidden="true">♞</span> Nurse Assignments</a>
+        <a href="#events" data-admin-page="events"><span aria-hidden="true">◷</span> Event Monitoring</a>
+        <a href="#sla" data-admin-page="sla"><span aria-hidden="true">⏱</span> Event SLA &amp; Alert Rules</a>
+        <a href="#recovery" data-admin-page="recovery"><span aria-hidden="true">↻</span> Event Recovery</a>
+        <a href="#resources" data-admin-page="resources"><span aria-hidden="true">▤</span> Resource Monitoring</a>
+        <a href="#blood-bank" data-admin-page="blood-bank"><span aria-hidden="true">🩸</span> Blood Bank &amp; Inventory</a>
+        <a href="#notifications" data-admin-page="notifications"><span aria-hidden="true">♢</span> Notification Management</a>
+        <a href="#audit" data-admin-page="audit"><span aria-hidden="true">≡</span> Audit History</a>
+        <a href="#analytics" data-admin-page="analytics"><span aria-hidden="true">▥</span> Analytics</a>
+        <a href="#health" data-admin-page="health"><span aria-hidden="true">♡</span> System Health</a>
+      </nav>
+    </aside>
+    <div class="admin-workspace">
+      <header class="site-header admin-topbar">
+        <div class="header-inner">
+          <button id="admin-menu-toggle" class="button-secondary button-small admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">Menu</button>
+          <h1 id="admin-current-title" class="admin-current-title">Operations Overview</h1>
+          <div class="header-user"><span data-user-name></span><span class="badge" data-user-role></span><button class="button-secondary button-small" data-logout>Sign out</button></div>
+        </div>
+      </header>
+      <main class="page admin-page">
+    <div class="page-heading"><div><h1>Operations overview</h1><p class="subtle">Event processing, staff access, notification delivery, and shared resource availability.</p></div></div>
+    <p id="page-message" class="message" aria-live="polite"></p>
+    <section class="stat-grid">
+      <div class="stat"><span class="stat-label">Total events</span><strong class="stat-value" data-stat="total">—</strong></div>
+      <div class="stat"><span class="stat-label">Staff accounts</span><strong class="stat-value" data-stat="total-staff">—</strong></div>
+      <div class="stat"><span class="stat-label">Registered patients</span><strong class="stat-value" data-stat="patients">—</strong></div>
+      <div class="stat"><span class="stat-label">Failed</span><strong class="stat-value" data-stat="failed">—</strong></div>
+    </section>
+    <div class="grid">
+      <section class="card"><h2>System health</h2><p class="subtle section-intro">Live checks from the backend and current database queue state.</p>
+        <div id="system-health" class="health-grid" aria-live="polite">
+          <div><strong>API</strong><span data-health="api">Checking…</span></div>
+          <div><strong>MySQL</strong><span data-health="mysql">Checking…</span></div>
+          <div><strong>Event worker</strong><span data-health="worker">Checking…</span></div>
+          <div><strong>SLA monitor</strong><span data-health="sla-monitor">Checking…</span></div>
+          <div><strong>Appointment reminders</strong><span data-health="appointment-reminders">Checking…</span></div>
+          <div><strong>Queue</strong><span data-health="queue">Checking…</span></div>
+          <div><strong>Email configuration</strong><span data-health="notifications">Checking…</span></div>
+        </div>
+      </section>
+      <section class="card analytics-page"><h2>Event Analytics</h2>
+        <p class="subtle section-intro">Event volume and types use creation time; processing outcomes and durations use completion time. Dates are shown in IST.</p>
+        <div class="analytics-toolbar" role="group" aria-label="Analytics date range">
+          <button type="button" class="button-secondary analytics-range" data-range="today">Today</button>
+          <button type="button" class="button-secondary analytics-range" data-range="7">Last 7 days</button>
+          <button type="button" class="button-secondary analytics-range" data-range="30">Last 30 days</button>
+          <button type="button" class="button-secondary analytics-range" data-range="90">Last 90 days</button>
+          <button type="button" class="button-secondary analytics-range" data-range="custom">Custom range</button>
+        </div>
+        <form id="analytics-filters" class="analytics-custom-range" hidden>
+          <div class="field"><label for="analytics-start">Start date (IST)</label><input id="analytics-start" name="startDate" type="date" required></div>
+          <div class="field"><label for="analytics-end">End date (IST)</label><input id="analytics-end" name="endDate" type="date" required></div>
+          <button type="submit">Apply range</button>
+        </form>
+        <p id="analytics-period" class="subtle analytics-period" aria-live="polite">Loading analytics…</p>
+        <div class="analytics-summary" aria-label="Analytics summary">
+          <div class="analytics-metric"><span>Events created</span><strong data-analytics="total">—</strong><small data-comparison="total"></small></div>
+          <div class="analytics-metric"><span>Successfully processed</span><strong data-analytics="processed">—</strong><small>Completed in selected period</small><small data-comparison="processed"></small></div>
+          <div class="analytics-metric"><span>Failed events</span><strong data-analytics="failed">—</strong><small>Completed in selected period</small><small data-comparison="failed"></small></div>
+          <div class="analytics-metric"><span>Event success rate</span><strong data-analytics="success-rate">—</strong><small>Based on completed outcomes</small><small data-comparison="success-rate"></small></div>
+          <div class="analytics-metric"><span>Average processing time</span><strong data-analytics="processing-time">—</strong><small data-analytics="processing-sample-count">—</small><small data-comparison="processing-time"></small></div>
+          <div class="analytics-metric"><span>Notification delivery success</span><strong data-analytics="delivery-rate">—</strong><small data-comparison="delivery-rate"></small></div>
+          <div class="analytics-metric"><span>Overdue events</span><strong data-analytics="sla-overdue">—</strong><small>Enabled rules · selected creation range</small></div>
+          <div class="analytics-metric"><span>Average SLA delay</span><strong data-analytics="sla-delay">—</strong><small>Late completed events in selected range</small></div>
+          <div class="analytics-metric"><span>On-time completion</span><strong data-analytics="sla-on-time">—</strong><small data-analytics="sla-sample-count">No completed SLA events yet</small></div>
+        </div>
+        <section class="analytics-insights" aria-labelledby="analytics-insights-title">
+          <div><h3 id="analytics-insights-title">Performance Insights</h3><span id="analytics-health-status" class="insight-status" data-status="insufficient">Insufficient Data</span></div>
+          <p id="analytics-insights-summary" aria-live="polite">Loading evidence-based insights…</p>
+          <ul id="analytics-insights-list"></ul>
+          <small id="analytics-threshold-note"></small>
+        </section>
+        <div class="analytics-charts">
+          <section class="analytics-chart analytics-chart-wide"><h3>Event Volume Over Time</h3><p>Events created per time interval</p><div id="chart-event-volume" class="chart-container" aria-live="polite">Loading chart…</div></section>
+          <section class="analytics-chart"><h3>Event Processing Status Over Time</h3><p>Final outcomes grouped by processing completion time</p><div id="chart-event-status" class="chart-container" aria-live="polite">Loading chart…</div></section>
+          <section class="analytics-chart"><h3>Events by Type</h3><p>Event creation count in the selected period</p><div id="chart-event-types" class="chart-container" aria-live="polite">Loading chart…</div></section>
+          <section class="analytics-chart"><h3>Average Event Processing Time</h3><p>Measured duration and number of valid samples per interval</p><div id="chart-processing-time" class="chart-container" aria-live="polite">Loading chart…</div></section>
+          <section class="analytics-chart"><h3>Notification Delivery Trends</h3><p>Notification records by current email delivery outcome</p>
+            <div id="chart-notifications-count" class="chart-container" aria-live="polite">Loading notification counts…</div>
+            <div id="chart-notifications-rate" class="chart-container chart-secondary" aria-live="polite">Loading delivery success…</div>
+          </section>
+          <section class="analytics-chart"><h3>Event Failure Rate Over Time</h3><p>Failed ÷ (successfully processed + failed) × 100</p><div id="chart-failure-rate" class="chart-container" aria-live="polite">Loading chart…</div></section>
+        </div>
+        <p id="analytics-resource-note" class="subtle">Resource history is not tracked; current inventory is shown in Resource Monitoring.</p>
+      </section>
+      <section class="card"><h2>Event SLA &amp; Alert Rules</h2>
+        <p class="subtle section-intro">Rules apply to the selected event record or supported workflow stage. Demonstration defaults are illustrative and are not clinically approved limits.</p>
+        <form id="sla-rule-form" class="form-grid sla-rule-form">
+          <input id="sla-rule-id" name="id" type="hidden">
+          <div class="field"><label for="sla-event-type">Event type / workflow stage</label><select id="sla-event-type" name="eventType" required></select></div>
+          <div class="field"><label for="sla-completion-action">Expected completion action</label><select id="sla-completion-action" name="completionAction" required></select></div>
+          <div class="field"><label for="sla-time-limit">Time limit (minutes)</label><input id="sla-time-limit" name="timeLimitMinutes" type="number" min="1" max="525600" required></div>
+          <div class="field"><label for="sla-responsible-role">Responsible staff role</label><select id="sla-responsible-role" name="responsibleRole" required></select></div>
+          <div class="field"><label for="sla-first-alert">First overdue alert delay (minutes)</label><input id="sla-first-alert" name="firstAlertDelayMinutes" type="number" min="0" max="10080" required></div>
+          <div class="field"><label for="sla-reminder-interval">Reminder interval (minutes)</label><input id="sla-reminder-interval" name="reminderIntervalMinutes" type="number" min="1" max="525600" required></div>
+          <div class="field"><label for="sla-max-reminders">Maximum reminders</label><input id="sla-max-reminders" name="maxReminders" type="number" min="0" max="100" required></div>
+          <div class="field"><label for="sla-escalation-role">Escalation role</label><select id="sla-escalation-role" name="escalationRole"></select></div>
+          <div class="field"><label for="sla-enabled">Rule status</label><select id="sla-enabled" name="enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+          <div class="form-actions"><button type="submit">Save rule</button> <button id="sla-rule-add" class="button-secondary" type="button">Add rule</button></div>
+          <p id="sla-rule-message" class="message field-wide" aria-live="polite"></p>
+        </form>
+        <div class="table-wrap"><table class="sla-rule-table"><thead><tr><th>Event / stage</th><th>Completion action</th><th>Limit</th><th>Responsible role</th><th>Alerts</th><th>Escalation</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="sla-rules-body"><tr><td colspan="8" class="empty">Loading rules…</td></tr></tbody></table></div>
+        <p id="sla-rule-list-message" class="message" aria-live="polite"></p>
+        <h3>Generated SLA alerts</h3>
+        <p class="subtle">Alerts are created from real events when an enabled rule's deadline and first-alert delay have elapsed. Each event can produce at most one alert per rule.</p>
+        <section class="stat-grid" aria-label="SLA alert summary">
+          <div class="stat"><span class="stat-label">Total alerts</span><strong class="stat-value" data-sla-stat="total">—</strong></div>
+          <div class="stat"><span class="stat-label">Active</span><strong class="stat-value" data-sla-stat="active">—</strong></div>
+          <div class="stat"><span class="stat-label">Closed</span><strong class="stat-value" data-sla-stat="closed">—</strong></div>
+          <div class="stat"><span class="stat-label">Escalated</span><strong class="stat-value" data-sla-stat="escalated">—</strong></div>
+          <div class="stat"><span class="stat-label">Reminders sent</span><strong class="stat-value" data-sla-stat="reminders">—</strong></div>
+        </section>
+        <div class="history-toolbar">
+          <div class="field"><label for="sla-alert-status-filter">Alert status</label><select id="sla-alert-status-filter" class="button-small" style="max-width: 220px;"><option value="ACTIVE">Active alerts</option><option value="CLOSED">Closed alerts</option><option value="ALL">All alerts</option></select></div>
+          <span id="sla-alert-page-info" class="subtle" aria-live="polite">Loading alerts…</span>
+          <div><button id="sla-alert-evaluate" class="button-secondary button-small" type="button">Evaluate now</button>
+            <button id="sla-alert-previous" class="button-secondary button-small" type="button">Previous</button>
+            <button id="sla-alert-next" class="button-secondary button-small" type="button">Next</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Alert</th><th>Event</th><th>Rule / stage</th><th>Deadline (IST)</th><th>Alerts / reminders</th><th>Next alert (IST)</th><th>State</th><th>Actions</th></tr></thead>
+          <tbody id="sla-alerts-body"><tr><td colspan="8" class="empty">Loading SLA alerts…</td></tr></tbody></table></div>
+        <p id="sla-alert-message" class="message" aria-live="polite"></p>
+      </section>
+      <section class="card"><h2>Event Failure &amp; Recovery</h2>
+        <p class="subtle section-intro">Monitor processing state, inspect attempt history, and safely requeue eligible failures.</p>
+        <form id="event-filters" class="event-filters">
+          <div class="field"><label for="filter-start">Start date (IST)</label><input id="filter-start" name="startDate" type="date"></div>
+          <div class="field"><label for="filter-end">End date (IST)</label><input id="filter-end" name="endDate" type="date"></div>
+          <div class="field"><label for="filter-type">Event type</label><select id="filter-type" name="eventType"><option value="">All types</option>
+            <option>EMERGENCY</option><option>VITALS_ALERT</option><option>PATIENT_ADMITTED</option><option>APPOINTMENT_REQUEST</option><option>RESOURCE_REQUEST</option><option>GENERAL</option>
+            <option>PATIENT_REGISTERED</option><option>DOCTOR_ASSIGNED</option><option>WARD_ASSIGNED</option><option>BED_ASSIGNED</option><option>EMERGENCY_REGISTERED</option><option>BLOOD_TEST_REQUESTED</option><option>SAMPLE_COLLECTED</option><option>TEST_PROCESSING</option><option>RESULT_AVAILABLE</option>
+            <option>BLOOD_REQUEST_CREATED</option><option>BLOOD_SAMPLE_COLLECTED</option><option>BLOOD_SAMPLE_DISPATCHED</option><option>BLOOD_SAMPLE_RECEIVED</option><option>BLOOD_SAMPLE_REJECTED</option><option>BLOOD_TEST_STARTED</option><option>BLOOD_TEST_RESULT_PUBLISHED</option><option>BLOOD_STOCK_LOW</option><option>BLOOD_UNIT_EXPIRING</option><option>BLOOD_UNIT_EXPIRED</option>
+            <option>PATIENT_DETAILS_UPDATED</option><option>PATIENT_CATEGORY_UPDATED</option><option>VIP_PATIENT_REGISTERED</option><option>VIP_APPOINTMENT_REQUESTED</option><option>APPOINTMENT_PRIORITY_ASSIGNED</option><option>APPOINTMENT_SCHEDULED</option><option>BED_VACATING_RECORDED</option><option>PATIENT_DISCHARGE_RECORDED</option><option>BED_CLEANING_REQUIRED</option><option>BED_AVAILABLE</option><option>CONSULTATION_RECORDED</option><option>FOLLOW_UP_SCHEDULED</option><option>APPOINTMENT_RESCHEDULED</option><option>APPOINTMENT_CANCELLED</option><option>APPOINTMENT_REMINDER_DUE</option><option>APPOINTMENT_REMINDER_SENT</option><option>APPOINTMENT_REMINDER_FAILED</option><option>BLOOD_REQUEST_ACKNOWLEDGED</option><option>BLOOD_SAMPLE_COLLECTION_DUE</option><option>BLOOD_TEST_RESULT_READY</option><option>BLOOD_REQUEST_OVERDUE</option><option>BLOOD_UNIT_RESERVED</option><option>BLOOD_UNIT_ISSUED</option><option>OUTPATIENT_ALLOCATED</option><option>INPATIENT_ADMITTED</option><option>NURSE_ASSIGNMENT_CHANGED</option>
+          </select></div>
+          <div class="field"><label for="filter-priority">Priority</label><select id="filter-priority" name="priority"><option value="">All priorities</option><option>LOW</option><option>NORMAL</option><option>HIGH</option><option>URGENT</option><option>CRITICAL</option></select></div>
+          <div class="field"><label for="filter-status">Processing status</label><select id="filter-status" name="status"><option value="">All statuses</option><option>PENDING</option><option>PROCESSING</option><option>PROCESSED</option><option>FAILED</option></select></div>
+          <div class="field"><label for="filter-search">Search Event ID or Patient ID</label><input id="filter-search" name="search" type="search" inputmode="numeric" pattern="[0-9]*" placeholder="Enter an ID"></div>
+          <div class="filter-actions"><button type="submit">Apply filters</button><button id="clear-filters" class="button-secondary" type="button">Clear</button></div>
+        </form>
+        <div class="history-toolbar"><span id="history-page-info" class="subtle" aria-live="polite"></span><div><button id="history-previous" class="button-secondary button-small" type="button">Previous</button> <button id="history-next" class="button-secondary button-small" type="button">Next</button></div></div>
+        <div class="table-wrap"><table class="event-history-table"><thead><tr><th>Event ID</th><th>Event type</th><th>Patient ID</th><th>Priority</th><th>Processing status</th><th>Workflow status</th><th>Source</th><th>SLA status</th><th>Responsible role</th><th>Attempts</th><th>Processing completed / duration</th><th>Failure reason</th><th>Created at (IST)</th><th>Last attempt (IST)</th><th>Actions</th></tr></thead><tbody id="events-body"><tr><td colspan="15" class="empty">Loading events…</td></tr></tbody></table></div>
+      </section>
+      <section class="card"><h2>Notifications</h2><div id="notifications" class="notification-list"></div></section>
+      <section class="card"><h2>Notification monitor</h2>
+        <form id="notification-filters" class="event-filters">
+          <div class="field"><label for="notification-recipient-filter">Recipient</label><select id="notification-recipient-filter" name="recipient"><option value="">All recipients</option><option>ADMIN</option><option>DOCTOR</option><option>NURSE</option><option>EMERGENCY_STAFF</option><option>RECEPTIONIST</option><option>BLOOD_BANK_STAFF</option><option>PATIENT</option></select></div>
+          <div class="field"><label for="notification-status-filter">Delivery status</label><select id="notification-status-filter" name="status"><option value="">All statuses</option><option>NOT_ATTEMPTED</option><option>PENDING</option><option>SENT</option><option>FAILED</option><option>IN_APP</option></select></div>
+          <div class="field"><label for="notification-type-filter">Event type</label><select id="notification-type-filter" name="eventType"><option value="">All event types</option>
+            <option>EMERGENCY</option><option>VITALS_ALERT</option><option>PATIENT_ADMITTED</option><option>APPOINTMENT_REQUEST</option><option>RESOURCE_REQUEST</option><option>GENERAL</option><option>PATIENT_REGISTERED</option><option>DOCTOR_ASSIGNED</option><option>WARD_ASSIGNED</option><option>BED_ASSIGNED</option><option>EMERGENCY_REGISTERED</option><option>BLOOD_TEST_REQUESTED</option><option>SAMPLE_COLLECTED</option><option>TEST_PROCESSING</option><option>RESULT_AVAILABLE</option>
+            <option>BLOOD_REQUEST_CREATED</option><option>BLOOD_SAMPLE_COLLECTED</option><option>BLOOD_SAMPLE_DISPATCHED</option><option>BLOOD_SAMPLE_RECEIVED</option><option>BLOOD_SAMPLE_REJECTED</option><option>BLOOD_TEST_STARTED</option><option>BLOOD_TEST_RESULT_PUBLISHED</option><option>BLOOD_STOCK_LOW</option><option>BLOOD_UNIT_EXPIRING</option><option>BLOOD_UNIT_EXPIRED</option>
+            <option>PATIENT_DETAILS_UPDATED</option><option>BED_VACATING_RECORDED</option><option>PATIENT_DISCHARGE_RECORDED</option><option>BED_CLEANING_REQUIRED</option><option>BED_AVAILABLE</option><option>CONSULTATION_RECORDED</option><option>FOLLOW_UP_SCHEDULED</option><option>APPOINTMENT_RESCHEDULED</option><option>APPOINTMENT_CANCELLED</option><option>APPOINTMENT_REMINDER_DUE</option><option>APPOINTMENT_REMINDER_SENT</option><option>APPOINTMENT_REMINDER_FAILED</option><option>BLOOD_REQUEST_ACKNOWLEDGED</option><option>BLOOD_SAMPLE_COLLECTION_DUE</option><option>BLOOD_TEST_RESULT_READY</option><option>BLOOD_REQUEST_OVERDUE</option><option>BLOOD_UNIT_RESERVED</option><option>BLOOD_UNIT_ISSUED</option><option>OUTPATIENT_ALLOCATED</option><option>INPATIENT_ADMITTED</option><option>NURSE_ASSIGNMENT_CHANGED</option>
+          </select></div>
+          <div class="field"><label for="notification-start-filter">Start date (IST)</label><input id="notification-start-filter" name="startDate" type="date"></div>
+          <div class="field"><label for="notification-end-filter">End date (IST)</label><input id="notification-end-filter" name="endDate" type="date"></div>
+          <div class="filter-actions"><button type="submit">Apply filters</button><button id="notification-clear-filters" class="button-secondary" type="button">Clear</button></div>
+        </form>
+        <div class="history-toolbar"><span id="notification-page-info" class="subtle" aria-live="polite"></span><div><button id="notification-previous" class="button-secondary button-small" type="button">Previous</button> <button id="notification-next" class="button-secondary button-small" type="button">Next</button></div></div>
+        <div class="table-wrap"><table class="delivery-history-table"><thead><tr><th>Notification ID</th><th>Recipient role</th><th>Event</th><th>Type</th><th>Delivery</th><th>Attempts</th><th>Created / last attempt (IST)</th><th>Actions</th></tr></thead><tbody id="notification-delivery-body"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="card staff-accounts"><h2>Staff accounts</h2><div class="staff-layout">
+        <form id="staff-form" class="card staff-form form-grid">
+          <div class="field field-wide"><label for="name">Full name</label><input id="name" name="name" required minlength="2" maxlength="120"></div>
+          <div class="field field-wide"><label for="email">Work email</label><input id="email" name="email" type="email" maxlength="254" required></div>
+          <div class="field field-wide"><label for="role">Role</label><select id="role" name="role"><option value="ADMIN">ADMIN</option><option value="DOCTOR">DOCTOR</option><option value="NURSE">NURSE</option><option value="EMERGENCY_STAFF">EMERGENCY STAFF</option><option value="RECEPTIONIST">RECEPTIONIST</option><option value="BLOOD_BANK_STAFF">BLOOD BANK STAFF</option></select></div>
+          <p class="subtle staff-password-note field-wide">A secure temporary password will be generated and emailed to the staff member. No password is shown or stored in plaintext.</p>
+          <div class="form-actions"><button type="submit">Add staff account</button></div>
+          <p id="staff-message" class="message field-wide" aria-live="polite"></p>
+        </form>
+        <div class="card staff-list" role="region" aria-label="Existing staff accounts" tabindex="0">
+          <form id="staff-filters" class="staff-filters">
+            <div class="field"><label for="staff-search">Search name or email</label><input id="staff-search" name="search" type="search" maxlength="120"></div>
+            <div class="field"><label for="staff-role-filter">Role</label><select id="staff-role-filter" name="role"><option value="">All roles</option><option>ADMIN</option><option>DOCTOR</option><option>NURSE</option><option>EMERGENCY_STAFF</option><option>RECEPTIONIST</option><option value="BLOOD_BANK_STAFF">BLOOD_BANK_STAFF</option></select></div>
+            <div class="field"><label for="staff-status-filter">Status</label><select id="staff-status-filter" name="active"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+            <div class="filter-actions"><button type="submit">Apply</button><button id="staff-clear-filters" class="button-secondary" type="button">Clear</button></div>
+          </form>
+          <div class="staff-pagination"><span id="staff-page-info" class="subtle" aria-live="polite"></span><div><button id="staff-previous" class="button-secondary button-small" type="button">Previous</button> <button id="staff-next" class="button-secondary button-small" type="button">Next</button></div></div>
+          <table class="staff-table"><thead><tr><th>Staff ID</th><th>Full name</th><th>Email</th><th>Role</th><th>Account status</th><th>Created at (IST)</th><th>Actions</th></tr></thead><tbody id="staff-body"><tr><td colspan="7" class="empty">Loading staff accounts…</td></tr></tbody></table>
+        </div>
+      </div></section>
+      <section class="card" id="patient-categories-card">
+        <h2>Patient Categories</h2>
+        <p class="subtle section-intro">Review patient categories and record authorized changes to VIP status.</p>
+        <form id="admin-patient-category-filters" class="staff-filters">
+          <div class="field"><label for="admin-patient-category-search">Search patient name or ID</label><input id="admin-patient-category-search" name="search" type="search" maxlength="120"></div>
+          <div class="filter-actions"><button type="submit">Search</button><button id="admin-patient-category-clear" class="button-secondary" type="button">Clear</button></div>
+        </form>
+        <div class="table-wrap">
+          <table><thead><tr><th>Patient ID</th><th>Name</th><th>Current category</th><th>Change category</th><th>Action</th></tr></thead>
+            <tbody id="admin-patient-categories-body"><tr><td colspan="5" class="empty">Search or load patient categories…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" id="nurse-assignments-card">
+        <h2>Nurse ward responsibilities</h2>
+        <p class="subtle section-intro">Assign an active nurse to a ward, a room within that ward, and either the whole room, a bed range, or selected beds (up to 10). Ending an assignment keeps its history.</p>
+        <p id="nurse-assignment-options-note" class="subtle" aria-live="polite"></p>
+        <form id="nurse-assignment-form" class="form-grid">
+          <input id="nurse-assignment-id" name="id" type="hidden">
+          <div class="field"><label for="nurse-assignment-nurse">Nurse</label><select id="nurse-assignment-nurse" name="nurseStaffId" required><option value="">Choose nurse…</option></select></div>
+          <div class="field"><label for="nurse-assignment-ward">Ward</label><select id="nurse-assignment-ward" name="ward" required><option value="">Choose ward…</option></select></div>
+          <div class="field"><label for="nurse-assignment-room">Room</label><select id="nurse-assignment-room" name="roomNumber" required><option value="">Choose room…</option></select></div>
+          <div class="field"><label for="nurse-assignment-scope">Responsibility scope</label><select id="nurse-assignment-scope" name="scope" required><option value="ROOM">Whole room</option><option value="RANGE">Bed range</option><option value="BEDS">Selected beds</option></select></div>
+          <div class="field" data-scope-group="RANGE"><label for="nurse-assignment-range-start">Bed range start</label><input id="nurse-assignment-range-start" name="bedRangeStart" maxlength="50" placeholder="e.g. Bed 1"></div>
+          <div class="field" data-scope-group="RANGE"><label for="nurse-assignment-range-end">Bed range end</label><input id="nurse-assignment-range-end" name="bedRangeEnd" maxlength="50" placeholder="e.g. Bed 10"></div>
+          <div class="field field-wide" data-scope-group="BEDS"><label>Selected beds</label><div id="nurse-assignment-bed-options" class="checkbox-grid"><span class="subtle">Choose a ward and room to load its beds.</span></div></div>
+          <div class="field field-wide"><label for="nurse-assignment-notes">Notes (optional)</label><textarea id="nurse-assignment-notes" name="notes" maxlength="1000"></textarea></div>
+          <div class="form-actions"><button type="submit">Assign nurse</button> <button id="nurse-assignment-cancel" class="button-secondary" type="button" hidden>Cancel update</button><p id="nurse-assignment-message" class="message field-wide" aria-live="polite"></p></div>
+        </form>
+        <div class="history-toolbar"><label class="subtle" for="nurse-assignment-status-filter">Show assignments</label><select id="nurse-assignment-status-filter" class="button-small" style="max-width: 220px;"><option value="ACTIVE">Active only</option><option value="ENDED">Ended only</option><option value="">All assignments</option></select></div>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Nurse</th><th>Ward / Room</th><th>Scope</th><th>Beds</th><th>Status</th><th>Assigned by</th><th>Started / ended (IST)</th><th>Actions</th></tr></thead><tbody id="nurse-assignments-body"><tr><td colspan="8" class="empty">Loading nurse assignments…</td></tr></tbody></table></div>
+      </section>
+      <section class="card" id="ward-management-card">
+        <h2>Ward management</h2>
+        <p class="subtle section-intro">Wards are the top level of the bed hierarchy. A ward contains rooms, rooms contain beds, and beds are assigned to patients. Deactivation is blocked while occupied beds or active nurse responsibilities exist.</p>
+        <form id="ward-form" class="form-grid">
+          <input id="ward-id" name="id" type="hidden">
+          <div class="field"><label for="ward-name">Ward name</label><input id="ward-name" name="name" required maxlength="120"></div>
+          <div class="field"><label for="ward-type">Ward type</label><select id="ward-type" name="wardType"><option>GENERAL</option><option>ICU</option><option>EMERGENCY</option><option>MATERNITY</option><option>PEDIATRIC</option><option>SURGICAL</option><option>OTHER</option></select></div>
+          <div class="field field-wide"><label for="ward-description">Description (optional)</label><input id="ward-description" name="description" maxlength="255"></div>
+          <div class="form-actions"><button type="submit">Save ward</button> <button id="ward-cancel" class="button-secondary" type="button" hidden>Cancel update</button><p id="ward-message" class="message field-wide" aria-live="polite"></p></div>
+        </form>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Ward</th><th>Type</th><th>Description</th><th>Status</th><th>Rooms</th><th>Beds</th><th>Available</th><th>Occupied</th><th>Created (IST)</th><th>Actions</th></tr></thead><tbody id="ward-management-body"><tr><td colspan="10" class="empty">Loading wards…</td></tr></tbody></table></div>
+      </section>
+      <section class="card" id="room-management-card">
+        <h2>Room management</h2>
+        <p class="subtle section-intro">Rooms always belong to a ward. Room numbers must be unique inside their ward. A room cannot be deactivated, moved, or removed while its beds are occupied or nurses have active responsibilities there.</p>
+        <form id="room-form" class="form-grid">
+          <input id="room-id" name="id" type="hidden">
+          <div class="field"><label for="room-ward-id">Ward</label><select id="room-ward-id" name="wardId" required><option value="">Choose ward…</option></select></div>
+          <div class="field"><label for="room-number">Room number</label><input id="room-number" name="roomNumber" required maxlength="50" placeholder="e.g. 207"></div>
+          <div class="field"><label for="room-type">Room type</label><select id="room-type" name="roomType"><option>GENERAL</option><option>ICU</option><option>EMERGENCY</option><option>PRIVATE</option><option>ISOLATION</option><option>OTHER</option></select></div>
+          <div class="field"><label for="room-capacity">Bed capacity</label><input id="room-capacity" name="bedCapacity" type="number" min="0" max="200" step="1" value="0"><small class="subtle">Beds B1–B{capacity} are generated inside this room. Labels restart at B1 for every room.</small></div>
+          <div class="field field-wide"><label for="room-description">Description (optional)</label><input id="room-description" name="description" maxlength="255"></div>
+          <div class="form-actions"><button type="submit">Save room</button> <button id="room-cancel" class="button-secondary" type="button" hidden>Cancel update</button><p id="room-message" class="message field-wide" aria-live="polite"></p></div>
+        </form>
+        <div class="history-toolbar"><label class="subtle" for="room-filter-ward">Show rooms in</label><select id="room-filter-ward" class="button-small" style="max-width: 260px;"><option value="">All wards</option></select></div>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Room</th><th>Ward</th><th>Type</th><th>Capacity</th><th>Status</th><th>Beds</th><th>Available</th><th>Occupied</th><th>Created (IST)</th><th>Actions</th></tr></thead><tbody id="room-management-body"><tr><td colspan="10" class="empty">Loading rooms…</td></tr></tbody></table></div>
+      </section>
+      <section class="card" id="bed-management-card">
+        <h2>Room-wise bed management</h2>
+        <p class="subtle section-intro">Select a ward, then one of its rooms. Every room has its own independent bed records numbered B1, B2, B3… The same bed records are used by receptionist allocation and nurse workflows.</p>
+        <div class="history-toolbar bed-room-toolbar">
+          <label class="subtle" for="bed-filter-ward">Ward</label><select id="bed-filter-ward" class="button-small"><option value="">Choose ward…</option></select>
+          <label class="subtle" for="bed-filter-room">Room</label><select id="bed-filter-room" class="button-small" disabled><option value="">Choose a ward first…</option></select>
+        </div>
+        <div id="room-bed-summary" class="bed-capacity-panel" hidden>
+          <div class="stat-grid room-bed-stats">
+            <div class="stat"><span class="stat-label">Configured capacity</span><strong class="stat-value" data-room-bed-stat="capacity">—</strong></div>
+            <div class="stat"><span class="stat-label">Total beds</span><strong class="stat-value" data-room-bed-stat="total">—</strong></div>
+            <div class="stat"><span class="stat-label">Available</span><strong class="stat-value" data-room-bed-stat="available">—</strong></div>
+            <div class="stat"><span class="stat-label">Occupied</span><strong class="stat-value" data-room-bed-stat="occupied">—</strong></div>
+            <div class="stat"><span class="stat-label">Maintenance / unavailable</span><strong class="stat-value" data-room-bed-stat="unavailable">—</strong></div>
+          </div>
+          <form id="room-capacity-form" class="capacity-form">
+            <div class="field"><label for="room-capacity-input">Bed capacity for this room</label><input id="room-capacity-input" type="number" min="0" max="200" step="1" required></div>
+            <div class="form-actions"><button type="submit">Save capacity &amp; generate beds</button><p id="room-capacity-message" class="message" aria-live="polite"></p></div>
+          </form>
+          <p class="subtle" id="room-capacity-hint">Increasing capacity adds only the missing beds. Decreasing capacity removes the highest-numbered beds and is blocked while those beds are occupied or have allocation history.</p>
+        </div>
+        <div id="room-bed-cards" class="bed-card-grid"><p class="empty">Choose a ward and room to view its beds.</p></div>
+        <p id="room-bed-message" class="message" aria-live="polite"></p>
+        <details class="bed-single-form">
+          <summary>Add or edit a single bed</summary>
+          <form id="bed-form" class="form-grid">
+            <input id="bed-id" name="id" type="hidden">
+            <div class="field"><label for="bed-ward-id">Ward</label><select id="bed-ward-id" name="wardId" required><option value="">Choose ward…</option></select></div>
+            <div class="field"><label for="bed-room-id">Room</label><select id="bed-room-id" name="roomId" required><option value="">Choose room…</option></select></div>
+            <div class="field"><label for="bed-number">Bed identifier</label><input id="bed-number" name="bedNumber" required maxlength="50" placeholder="e.g. B11"></div>
+            <div class="field"><label for="bed-type">Bed type</label><select id="bed-type" name="bedType"><option>GENERAL</option><option>ICU</option><option>EMERGENCY</option><option>PRIVATE</option></select></div>
+            <div class="form-actions"><button type="submit">Save bed</button> <button id="bed-cancel" class="button-secondary" type="button" hidden>Cancel update</button><p id="bed-inventory-message" class="message field-wide" aria-live="polite"></p></div>
+          </form>
+        </details>
+      </section>
+      <section class="card" id="resource-availability-card">
+        <h2>Resource availability overview</h2>
+        <p class="subtle section-intro">Live counts from the ward, room, and bed records. Availability is based on each bed's current status, not on a separate quantity field.</p>
+        <div class="stat-grid">
+          <div class="stat"><span class="stat-label">Wards</span><strong class="stat-value" data-hierarchy-stat="wards">—</strong></div>
+          <div class="stat"><span class="stat-label">Rooms</span><strong class="stat-value" data-hierarchy-stat="rooms">—</strong></div>
+          <div class="stat"><span class="stat-label">Beds</span><strong class="stat-value" data-hierarchy-stat="beds">—</strong></div>
+          <div class="stat"><span class="stat-label">Available beds</span><strong class="stat-value" data-hierarchy-stat="available">—</strong></div>
+          <div class="stat"><span class="stat-label">Occupied beds</span><strong class="stat-value" data-hierarchy-stat="occupied">—</strong></div>
+          <div class="stat"><span class="stat-label">Maintenance / unavailable</span><strong class="stat-value" data-hierarchy-stat="unavailable">—</strong></div>
+        </div>
+        <p id="resource-availability-note" class="subtle" aria-live="polite"></p>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Ward</th><th>Status</th><th>Rooms</th><th>Beds</th><th>Available</th><th>Occupied</th><th>Unavailable</th></tr></thead><tbody id="availability-ward-body"><tr><td colspan="7" class="empty">Loading availability…</td></tr></tbody></table></div>
+      </section>
+      <section class="card"><h2>Resource monitoring</h2>
+        <p class="subtle section-intro">Current inventory and latest update time from configured resource records. Categories absent from the database are not tracked.</p>
+        <div id="resource-summary" class="resource-list"><div class="empty">Loading resource availability…</div></div>
+        <p id="resource-source-note" class="subtle">Bed allocation uses the ward, room, and bed hierarchy with a separate clearance lifecycle. Doctor availability, ambulance status, and blood units are read from their current resource records.</p>
+        <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Category</th><th>Location</th><th>Available quantity</th><th>Last updated (IST)</th><th>Action</th></tr></thead><tbody id="resources-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="card"><h2>Blood Bank &amp; Inventory</h2>
+        <p class="subtle section-intro">Blood component inventory levels, stock and expiry alerts, request workflow progression, and overdue blood orders.</p>
+        <div class="stat-grid" style="margin-bottom: 16px;">
+          <div class="stat"><span class="stat-label">Total available units</span><strong class="stat-value" data-blood-stat="available">—</strong></div>
+          <div class="stat"><span class="stat-label">Low stock groups (&lt; 3)</span><strong class="stat-value" data-blood-stat="low-stock" style="color: var(--gold);">—</strong></div>
+          <div class="stat"><span class="stat-label">Expiring in 48 hours</span><strong class="stat-value" data-blood-stat="expiring" style="color: var(--danger);">—</strong></div>
+          <div class="stat"><span class="stat-label">Active blood requests</span><strong class="stat-value" data-blood-stat="active-requests">—</strong></div>
+        </div>
+        <h3>Blood Inventory by Group &amp; Component</h3>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr><th>Blood Group</th><th>Component</th><th>Available Units</th><th>Reserved Units</th><th>Status</th></tr>
+            </thead>
+            <tbody id="admin-blood-inventory-body">
+              <tr><td colspan="5" class="empty">Loading blood inventory…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 style="margin-top: 18px;">Active Blood Requests &amp; Workflow Tracking</h3>
+        <p class="subtle">Transfusion requests, collection and testing progress, and clinical turnaround.</p>
+        <div class="table-wrap">
+          <table class="workflow-table">
+            <thead>
+              <tr><th>Request ID</th><th>Patient</th><th>Product</th><th>Urgency</th><th>Status</th><th>Sample Barcode</th><th>Result / Compatibility</th><th>Requested At (IST)</th></tr>
+            </thead>
+            <tbody id="admin-blood-requests-body">
+              <tr><td colspan="8" class="empty">Loading blood requests…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card"><h2>Admin audit history</h2>
+        <p class="subtle section-intro">Append-only administrative actions and event-worker processing attempts.</p>
+        <div class="history-toolbar"><span id="audit-page-info" class="subtle" aria-live="polite"></span><div><button id="audit-previous" class="button-secondary button-small" type="button">Previous</button> <button id="audit-next" class="button-secondary button-small" type="button">Next</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Activity ID</th><th>User / process</th><th>Role</th><th>Action</th><th>Related ID</th><th>Time (IST)</th><th>Details</th></tr></thead><tbody id="audit-body"><tr><td colspan="7" class="empty">Loading audit history…</td></tr></tbody></table></div>
+      </section>
+    </div>
+      </main>
+    </div>
+  </div>
+  <dialog id="admin-detail-dialog" class="admin-detail-dialog" aria-labelledby="admin-detail-title">
+    <div class="dialog-heading"><div><h2 id="admin-detail-title">Details</h2><p id="admin-detail-subtitle" class="subtle"></p></div><button id="admin-detail-close" class="button-secondary button-small" type="button">Close</button></div>
+    <div id="admin-detail-content"></div>
+  </dialog>
+  <script src="/js/shared.js"></script><script src="/js/admin.js"></script>
+</body></html>

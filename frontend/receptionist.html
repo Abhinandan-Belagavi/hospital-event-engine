@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reception dashboard · Hospital Event Engine</title><link rel="stylesheet" href="/css/style.css"></head>
+<body data-portal="RECEPTIONIST">
+  <header class="site-header"><div class="header-inner"><div class="brand">HOSPITAL <span>EVENT ENGINE</span></div><div class="header-user"><span data-user-name></span><span class="badge" data-user-role></span><button class="button-secondary button-small" data-logout>Sign out</button></div></div></header>
+  <main class="page">
+    <div class="page-heading"><div><h1>Reception dashboard</h1><p class="subtle">Coordinate patient admission and appointment requests.</p></div></div>
+    <p id="page-message" class="message" aria-live="polite"></p>
+    <div class="grid">
+      <section class="card" id="reception-overview">
+        <h2>Reception overview</h2>
+        <div class="stat-grid reception-stat-grid">
+          <div class="stat"><span class="stat-label">Registered patients</span><strong class="stat-value" data-reception-stat="total">—</strong></div>
+          <div class="stat"><span class="stat-label">Registered today</span><strong class="stat-value" data-reception-stat="today">—</strong></div>
+          <div class="stat"><span class="stat-label">Active emergencies</span><strong class="stat-value" data-reception-stat="emergencies">—</strong></div>
+          <div class="stat"><span class="stat-label">Beds available</span><strong class="stat-value" data-reception-stat="beds">—</strong></div>
+        </div>
+      </section>
+      <section class="card card-half"><h2>Log an operational event</h2><form id="event-form" class="form-grid">
+        <div class="field"><label for="eventType">Event type</label><select id="eventType" name="eventType"><option>APPOINTMENT_REQUEST</option><option>PATIENT_ADMITTED</option></select></div>
+        <div class="field"><label for="priority">Priority</label><select id="priority" name="priority"><option>NORMAL</option><option>HIGH</option><option>LOW</option><option>URGENT</option></select></div>
+        <div class="field"><label for="patientId">Patient record ID (optional)</label><input id="patientId" name="patientId" type="number" min="1"></div>
+        <div class="field field-wide"><label for="summary">Operational summary</label><textarea id="summary" name="summary" minlength="5" maxlength="500" required></textarea></div>
+        <div class="form-actions"><button type="submit">Submit event</button><p id="event-message" class="message" aria-live="polite"></p></div>
+      </form></section>
+      <section class="card card-half"><h2>Available resources</h2><div id="resource-list" class="resource-list"></div></section>
+      <section class="card card-half"><h2>Patient registration</h2><form id="patient-register-form" class="form-grid">
+        <div class="field field-wide"><label for="patient-name">Full name</label><input id="patient-name" name="name" required maxlength="120"></div>
+        <div class="field field-wide"><label for="patient-email">Email for portal credentials</label><input id="patient-email" name="email" type="email" required maxlength="254"></div>
+        <div class="field"><label for="patient-mobile">Mobile number</label><input id="patient-mobile" name="mobileNumber" type="tel" required maxlength="20" autocomplete="tel"></div>
+        <div class="field"><label for="patient-dob">Date of birth</label><input id="patient-dob" name="dateOfBirth" type="date" required></div>
+        <div class="field field-wide"><label for="patient-address">Address</label><textarea id="patient-address" name="address" maxlength="500" required></textarea></div>
+        <div class="field"><label for="patient-gender">Gender</label><select id="patient-gender" name="gender" required><option value="">Choose…</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option><option value="PREFER_NOT_TO_SAY">Prefer not to say</option></select></div>
+        <div class="field"><label for="patient-blood-group">Blood group (optional)</label><select id="patient-blood-group" name="bloodGroup"><option value="">Not provided</option><option>A_POSITIVE</option><option>A_NEGATIVE</option><option>B_POSITIVE</option><option>B_NEGATIVE</option><option>AB_POSITIVE</option><option>AB_NEGATIVE</option><option>O_POSITIVE</option><option>O_NEGATIVE</option></select></div>
+        <div class="field"><label for="patient-emergency-contact">Emergency contact (optional)</label><input id="patient-emergency-contact" name="emergencyContact" type="tel" maxlength="20"></div>
+        <div class="field"><label for="patient-category">Patient Category</label><select id="patient-category" name="patientCategory"><option value="NORMAL" selected>Normal Patient</option><option value="VIP">VIP Patient</option></select></div>
+        <div class="form-actions"><button type="submit">Register patient</button><p id="patient-register-message" class="message" aria-live="polite"></p></div>
+      </form></section>
+      <section class="card" id="allocation-card">
+        <h2>Patient allocation</h2>
+        <p class="subtle">Decide whether the patient needs a bed. Outpatients are allocated to a doctor and consultation room; inpatients are admitted to a configured ward, room, and available bed. The doctor and responsible ward nurse are notified automatically.</p>
+        <form id="allocation-form" class="form-grid">
+          <div class="field"><label for="allocation-patient">Patient</label><select id="allocation-patient" name="patientId" required><option value="">Choose patient…</option></select></div>
+          <div class="field"><label for="allocation-care-type">Care setting</label><select id="allocation-care-type" name="careType">
+            <option value="OUTPATIENT">Outpatient consultation (no bed)</option>
+            <option value="INPATIENT">Inpatient admission (bed required)</option>
+          </select></div>
+          <div class="field"><label for="allocation-doctor">Doctor</label><select id="allocation-doctor" name="doctorId" required><option value="">Choose doctor…</option></select></div>
+          <div class="field" data-allocation-outpatient><label for="allocation-room">Consultation room</label><input id="allocation-room" name="consultationRoom" maxlength="50" placeholder="e.g. 207"></div>
+          <div class="field" data-allocation-inpatient hidden><label for="allocation-ward">Ward</label><select id="allocation-ward" name="wardId" required></select></div>
+          <div class="field" data-allocation-inpatient hidden><label for="allocation-room-number">Room</label><select id="allocation-room-number" name="roomId" required></select></div>
+          <div class="field" data-allocation-inpatient hidden><label for="allocation-bed">Available bed</label><select id="allocation-bed" name="bedId" required></select></div>
+          <div class="field field-wide"><label for="allocation-notes">Admission / handover notes (optional)</label><input id="allocation-notes" name="notes" maxlength="1000"></div>
+          <div class="form-actions"><button type="submit">Save allocation</button><p id="allocation-message" class="message" aria-live="polite"></p></div>
+        </form>
+        <div id="allocation-summary" class="workflow-details"><div class="empty">Select a patient to view their current allocation.</div></div>
+      </section>
+      <section class="card"><h2>Patient records</h2><p class="subtle">Search by patient ID, name, email, or mobile number. Patient login credentials are never shown here.</p><div class="field patient-search"><label for="patient-search">Search patient records</label><input id="patient-search" type="search" placeholder="Patient ID, name, email, or mobile"></div><div class="history-toolbar"><span id="patient-page-info" class="subtle" aria-live="polite"></span><div><button id="patient-previous" class="button-secondary button-small" type="button">Previous</button> <button id="patient-next" class="button-secondary button-small" type="button">Next</button></div></div><div class="table-wrap"><table class="workflow-table"><thead><tr><th>Patient</th><th>Category</th><th>Mobile / email</th><th>Care setting</th><th>Doctor</th><th>Record</th></tr></thead><tbody id="patients-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card" id="transfer-card">
+        <h2>Transfer patient to another bed</h2>
+        <p class="subtle">Only inpatients with an active bed assignment appear here. Choose an active ward and room with an available destination bed. The previous bed enters cleaning clearance after the transfer succeeds, and its assignment history is retained.</p>
+        <form id="transfer-form" class="form-grid">
+          <div class="field"><label for="transfer-patient">Patient</label><select id="transfer-patient" name="patientId" required><option value="">Choose inpatient…</option></select></div>
+          <div class="field"><label for="transfer-ward">Destination ward</label><select id="transfer-ward" name="wardId" required><option value="">Choose ward…</option></select></div>
+          <div class="field"><label for="transfer-room">Destination room</label><select id="transfer-room" name="roomId" required><option value="">Choose room…</option></select></div>
+          <div class="field"><label for="transfer-bed">Available bed</label><select id="transfer-bed" name="bedId" required><option value="">Choose available bed…</option></select></div>
+          <div class="field field-wide"><label for="transfer-notes">Transfer / handover notes (optional)</label><input id="transfer-notes" name="notes" maxlength="1000"></div>
+          <div class="form-actions"><button type="submit">Transfer patient</button><p id="transfer-message" class="message field-wide" aria-live="polite"></p></div>
+        </form>
+        <div id="transfer-summary" class="workflow-details"><div class="empty">Select an inpatient to view the current bed and assignment history.</div></div>
+      </section>
+      <section class="card"><h2>Ward, room, and bed inventory</h2><p class="subtle">Beds belong to a configured ward and room. Allocate or transfer patients through the forms above. Bed vacating, discharge, and clearance actions are recorded by nursing staff.</p><div class="table-wrap"><table class="workflow-table"><thead><tr><th>Ward / room / bed</th><th>Type</th><th>Status</th><th>Patient</th></tr></thead><tbody id="reception-beds"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>Appointment scheduling</h2>
+        <p class="subtle">The scheduler uses doctor availability, weekdays 09:00–17:00 IST, and 30-minute slots. VIP requests are considered first; Normal requests waiting five business days join the priority tier. Existing confirmed appointments are never moved.</p>
+        <form id="appointment-schedule-form" class="form-grid">
+          <div class="field"><label for="appointment-patient">Patient</label><select id="appointment-patient" name="patientId" required><option value="">Choose patient…</option></select></div>
+          <div class="field"><label for="appointment-doctor">Assigned doctor</label><select id="appointment-doctor" name="doctorId" required><option value="">Choose doctor…</option></select></div>
+          <div class="field"><label for="appointment-preferred-at">Preferred from (IST)</label><input id="appointment-preferred-at" name="preferredAt" type="datetime-local" required></div>
+          <div class="field"><label for="appointment-slot">Earliest suitable available slot</label><select id="appointment-slot" name="appointmentAt" required><option value="">Choose a patient, doctor, and time first…</option></select></div>
+          <div class="field field-wide"><label for="appointment-instructions">Reason / instructions (optional)</label><input id="appointment-instructions" name="instructions" maxlength="1000"></div>
+          <div class="form-actions"><button type="submit">Request appointment</button><button type="button" class="button-secondary" id="appointment-find-slots">Find available slots</button><p id="appointment-schedule-message" class="message" aria-live="polite"></p></div>
+        </form>
+      </section>
+      <section class="card"><h2>Appointment coordination and reminder status</h2>
+        <div class="field"><label for="reception-appointment-filter">Filter appointments</label><select id="reception-appointment-filter"><option value="ALL">All appointments</option><option value="VIP">VIP appointments</option><option value="NORMAL">Normal appointments</option><option value="PENDING">Pending scheduling</option><option value="CONFIRMED">Confirmed appointments</option></select></div>
+        <div class="table-wrap"><table class="workflow-table"><thead><tr><th>Patient</th><th>Category</th><th>Appointment (IST)</th><th>Assigned doctor</th><th>Status</th><th>Scheduling priority</th><th>Reminder</th></tr></thead><tbody id="reception-appointments"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="card" id="reception-emergencies"><h2>Emergency patients</h2><p class="subtle">Patients with an unresolved emergency-registration event.</p><div class="table-wrap"><table><thead><tr><th>Patient</th><th>Priority</th><th>Status</th><th>Reported</th></tr></thead><tbody id="reception-emergency-body"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>My event queue</h2><div class="table-wrap"><table><thead><tr><th>Event</th><th>Type</th><th>Summary</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="events-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></section>
+      <section class="card"><h2>Notifications</h2><div id="notifications" class="notification-list"></div></section>
+    </div>
+  </main>
+  <dialog id="patient-edit-dialog" class="workflow-dialog">
+    <form id="patient-edit-form" method="dialog" class="form-grid">
+      <h2 class="field-wide">Edit patient record</h2><input name="id" type="hidden">
+      <div class="field"><label for="edit-patient-name">Full name</label><input id="edit-patient-name" name="name" required maxlength="120"></div>
+      <div class="field"><label for="edit-patient-email">Portal email</label><input id="edit-patient-email" name="email" type="email" required maxlength="254"></div>
+      <div class="field"><label for="edit-patient-mobile">Mobile number</label><input id="edit-patient-mobile" name="mobileNumber" type="tel" required maxlength="20"></div>
+      <div class="field"><label for="edit-patient-dob">Date of birth</label><input id="edit-patient-dob" name="dateOfBirth" type="date" required></div>
+      <div class="field field-wide"><label for="edit-patient-address">Address</label><textarea id="edit-patient-address" name="address" maxlength="500" required></textarea></div>
+      <div class="field"><label for="edit-patient-gender">Gender</label><select id="edit-patient-gender" name="gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option><option value="PREFER_NOT_TO_SAY">Prefer not to say</option></select></div>
+      <div class="field"><label for="edit-patient-blood-group">Blood group</label><select id="edit-patient-blood-group" name="bloodGroup"><option value="">Not provided</option><option>A_POSITIVE</option><option>A_NEGATIVE</option><option>B_POSITIVE</option><option>B_NEGATIVE</option><option>AB_POSITIVE</option><option>AB_NEGATIVE</option><option>O_POSITIVE</option><option>O_NEGATIVE</option></select></div>
+      <div class="field"><label for="edit-patient-emergency-contact">Emergency contact</label><input id="edit-patient-emergency-contact" name="emergencyContact" type="tel" maxlength="20"></div>
+      <div class="form-actions"><button type="submit">Save record</button> <button type="button" class="button-secondary" data-close-patient-dialog>Cancel</button><p id="patient-edit-message" class="message" aria-live="polite"></p></div>
+    </form>
+  </dialog>
+  <script src="/js/shared.js"></script><script src="/js/role-dashboard.js"></script><script src="/js/receptionist.js"></script><script src="/js/portal-navigation.js"></script>
+</body></html>
